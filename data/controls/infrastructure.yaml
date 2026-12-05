@@ -1,0 +1,190 @@
+# Infrastructure controls (INF-01..05)
+# Mapping relationships: equal | subset | superset | intersect (how closely the control satisfies the cited requirement)
+# Checked against current framework versions on 2026-12-05 (PCI DSS v4.0.1, NIST CSF 2.0, ISO/IEC 27001:2022, AICPA TSC 2017 rev. 2022, FTC Safeguards Rule, 23 NYCRR 500 as amended).
+
+- id: INF-01
+  title: "Cloud provider security baseline applied (CIS benchmark or equivalent)"
+  question: "Do you apply a documented secure-configuration baseline (such as a CIS Benchmark) to your cloud accounts and servers instead of leaving default settings in place?"
+  why_it_matters: >
+    Unmodified default cloud and server settings - open ports, default credentials, permissive storage buckets -
+    are exactly what automated attacker scanners look for, often within minutes of a resource going live.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "2.2"
+        relationship: intersect
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.PS-01"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.9"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)"
+        relationship: intersect
+  mitre_attack_mitigations:
+    - technique: "T1190"
+      mitigation: "M1047"
+  evidence_examples:
+    - "Named CIS Benchmark (or vendor hardening guide) used for cloud account and server setup"
+    - "Cloud security posture tool output (e.g., AWS Security Hub, Azure Defender for Cloud) showing baseline compliance"
+    - "Hardening checklist signed off before a new environment goes live"
+  course_link: "Week 5 - security operations, baselines and hardening"
+  source: "https://www.dataguard.com/iso-27001/annex-a/ ; https://hightable.io/iso27001-annex-a-8-9-configuration-management/ ; checked 2026-12-05"
+
+- id: INF-02
+  title: "Network segmentation between environments (prod/staging/dev)"
+  question: "Are your production, staging, and development environments kept separate, so that a problem in one can't directly reach the others?"
+  why_it_matters: >
+    Without segmentation, a compromised test environment - usually far less protected than production -
+    becomes a direct path into the systems holding real customer and financial data.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "1.2"
+        relationship: intersect
+    soc2:
+      - ref: "CC6.6"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.IR-01"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.22"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1021"
+      mitigation: "M1030"
+  evidence_examples:
+    - "Cloud network diagram showing separate VPCs/VNets or subnets per environment"
+    - "IAM policy or network ACL preventing dev/staging credentials from reaching production resources"
+  course_link: "Week 5 - security operations, network security controls"
+  source: "https://www.isms.online/iso-27001/annex-a-2022/8-22-segregation-of-networks-2022/ ; checked 2026-12-05"
+
+- id: INF-03
+  title: "Logging and monitoring enabled on critical systems"
+  question: "Do your critical systems (databases, servers, admin consoles) keep logs of who did what, and is someone watching those logs for suspicious activity?"
+  why_it_matters: >
+    Without logs, an incident can't be investigated or even detected - most breaches at small companies
+    are discovered weeks or months late precisely because nothing was being recorded or reviewed.
+  type: [Technical]
+  function: [Detective]
+  applies_if: {}
+  effort: medium
+  cost: "$"
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "10.2"
+        relationship: equal
+    soc2:
+      - ref: "CC7.1"
+        relationship: intersect
+      - ref: "CC7.2"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.PS-04"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.15"
+        relationship: equal
+      - ref: "A.8.16"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(d)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.06"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1562"
+      mitigation: "M1047"
+  evidence_examples:
+    - "Centralized logging tool (CloudWatch, Azure Monitor, or similar) receiving logs from critical systems"
+    - "Retention setting showing logs kept for a defined period (NYDFS 500.06 requires 3-5 years for Class A entities, but any startup should retain enough to investigate an incident)"
+    - "Example alert or review record showing someone actually looked at the logs"
+  course_link: "Week 5 - security operations, logging and monitoring"
+  source: "https://www.asqav.com/docs/nydfs-500-06 ; https://hightable.io/iso-27001-annex-a-8-16-monitoring-activities/ ; checked 2026-12-05"
+
+- id: INF-04
+  title: "Automated backups with tested restore procedure"
+  question: "Are your critical data and systems backed up automatically, and have you actually tried restoring from a backup to confirm it works?"
+  why_it_matters: >
+    An untested backup is a guess, not a safeguard - ransomware and accidental deletions are recoverable
+    only if the restore process has actually been proven to work before you need it.
+  type: [Technical]
+  function: [Corrective]
+  applies_if: {}
+  effort: low
+  cost: "$"
+  mappings:
+    soc2:
+      - ref: "CC9.1"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.DS-11"
+        relationship: equal
+      - ref: "RC.RP-01"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.8.13"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1486"
+      mitigation: "M1053"
+  evidence_examples:
+    - "Backup job configuration and schedule"
+    - "Dated record of a test restore, with outcome (success/failure and fixes made)"
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286"
+  source: "https://s90.com/insights/nist-csf-backup-and-recovery-testing ; checked 2026-12-05"
+
+- id: INF-05
+  title: "Firewall / security group rules reviewed periodically"
+  question: "Does someone periodically review your firewall and cloud security group rules to remove access that's no longer needed?"
+  why_it_matters: >
+    Firewall rules accumulate over time ("just open this port for now") and rarely get removed -
+    periodic review is what catches forgotten, overly broad access before an attacker finds it.
+  type: [Technical, Administrative]
+  function: [Preventive, Detective]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "1.2"
+        relationship: intersect
+    soc2:
+      - ref: "CC6.6"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.IR-01"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.8.20"
+        relationship: equal
+      - ref: "A.8.9"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(d)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.05"
+        relationship: intersect
+  mitre_attack_mitigations:
+    - technique: "T1190"
+      mitigation: "M1047"
+  evidence_examples:
+    - "Dated firewall/security-group rule review log, with any rules removed noted"
+    - "Change ticket showing a rule was added with business justification and an expiry/review date"
+  course_link: "Week 5 - security operations, network security controls"
+  source: "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.5 ; checked 2026-12-05"

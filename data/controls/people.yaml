@@ -1,0 +1,180 @@
+# People controls (PPL-01..05)
+# Verified 2026-12-05. Sources per-control below. Same framework version set as governance.yaml.
+
+- id: PPL-01
+  title: Background checks for employees with access to sensitive data
+  question: "Do you run a background check before giving someone access to customer or financial data?"
+  why_it_matters: >
+    Insider risk is one of the hardest threats to catch with technology alone. A basic
+    background check is cheap insurance against hiring someone with a track record that
+    would have been a red flag.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: "$"
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.7.1"
+        relationship: equal
+    soc2:
+      - ref: "CC1.4"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.RR-04"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.6.1"
+        relationship: equal
+  evidence_examples:
+    - "Background check vendor report or signed attestation on file per employee"
+  course_link: "Week 2 - personnel security, risk management"
+  source: "pcicompliancehub.com PCI DSS Req 12.7; dataguard.com A.6.1 Screening"
+
+- id: PPL-02
+  title: Security awareness training at onboarding and annually
+  question: "Does every new hire get basic security training, and does everyone retake it once a year?"
+  why_it_matters: >
+    Most breaches start with a human clicking something they shouldn't. Training doesn't
+    eliminate that risk, but it measurably reduces it and is the single most commonly
+    required control across every framework in this Hub.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: "$"
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.6.3"
+        relationship: equal
+    soc2:
+      - ref: "CC1.4"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AT-01"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.6.3"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(e)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.14"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1566"
+      mitigation: "M1017"
+  evidence_examples:
+    - "Training completion records at hire and annually (dated)"
+  course_link: "Week 2 - personnel security"
+  source: "pcicompliancehub.com PCI DSS 12.6.3; nist.gov CSF 2.0 PR.AT-01; ftc.gov 314.4(e); dfs.ny.gov 500.14; attack.mitre.org M1017"
+
+- id: PPL-03
+  title: Formal offboarding process revokes access same-day
+  question: "When someone leaves (or is let go), is their access cut off the same day, everywhere?"
+  why_it_matters: >
+    A departed employee's still-active login is one of the most common and preventable
+    sources of unauthorized access — it requires no hacking skill at all.
+  type: [Technical, Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "8.2.5"
+        relationship: equal
+    soc2:
+      - ref: "CC6.2"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.AA-01"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.6.5"
+        relationship: equal
+      - ref: "A.5.18"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.07"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1018"
+  evidence_examples:
+    - "Offboarding checklist with timestamps showing access removal date vs. termination date"
+  course_link: "Week 2 - personnel security (offboarding)"
+  source: "pcicompliancehub.com PCI DSS 8.2.5; AICPA TSC CC6.2; dataguard.com A.6.5/A.5.18; dfs.ny.gov 500.07"
+
+- id: PPL-04
+  title: Acceptable use policy signed by all staff
+  question: "Has everyone on the team read and signed a simple rulebook for using company systems and data?"
+  why_it_matters: >
+    An AUP sets clear, enforceable expectations (no personal cloud storage for customer
+    data, no unapproved apps, etc.) before a problem happens, not after.
+  type: [Administrative]
+  function: [Preventive, Deterrent]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.2.1"
+        relationship: equal
+    soc2:
+      - ref: "CC1.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.RR-04"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.10"
+        relationship: equal
+  evidence_examples:
+    - "Signed AUP on file for each employee/contractor"
+  course_link: "Week 2 - personnel security"
+  source: "pcicompliancehub.com PCI DSS 12.2.1; dataguard.com A.5.10 Acceptable Use"
+
+- id: PPL-05
+  title: Role-based access reviewed at least annually (privilege creep)
+  question: "At least once a year, does someone check who has access to what, and remove anything no longer needed?"
+  why_it_matters: >
+    People collect access as they change roles and rarely lose it — this is "privilege
+    creep." Left unchecked, former-project access becomes a standing attack surface.
+    Note: PCI DSS actually requires this review every 6 months, which is stricter than
+    the annual baseline this control assumes — treat PCI scope as needing the faster cadence.
+  type: [Administrative, Technical]
+  function: [Detective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "7.2.4"
+        relationship: subset
+    soc2:
+      - ref: "CC6.3"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AA-05"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.18"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.07"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1026"
+  evidence_examples:
+    - "Dated access review report with reviewer sign-off and any revocations made"
+  course_link: "Week 5 - security operations, least privilege"
+  source: "pcicompliancehub.com PCI DSS 7.2.4 (6-month cadence); AICPA TSC CC6.3; dataguard.com A.5.18; dfs.ny.gov 500.07"

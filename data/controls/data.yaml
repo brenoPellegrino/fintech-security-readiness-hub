@@ -1,0 +1,171 @@
+# Data controls (DAT-01..05)
+# Verified 2026-12-05. Same framework version set as governance.yaml.
+
+- id: DAT-01
+  title: Data classification scheme defined (public/internal/confidential/restricted)
+  question: "Do you sort your data into categories (like public, internal, confidential) so you know what needs the most protection?"
+  why_it_matters: >
+    You can't prioritize protecting what you haven't identified. Classification is what
+    lets you spend your limited security budget on the data that actually matters most
+    (customer financial records) instead of spreading it evenly over everything.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "ID.AM-05"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.12"
+        relationship: equal
+      - ref: "A.5.13"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(2)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.13"
+        relationship: intersect
+  evidence_examples:
+    - "Written data classification policy with examples of each category"
+  course_link: "Week 6 - asset security, data classification"
+  source: "dataguard.com A.5.12/A.5.13; nist.gov CSF 2.0 ID.AM-05; ftc.gov 16 CFR 314.4(c)(2); dfs.ny.gov 500.13"
+
+- id: DAT-02
+  title: Encryption at rest for sensitive/financial data
+  question: "Is sensitive customer or financial data encrypted while it's sitting in your database or storage?"
+  why_it_matters: >
+    If a database or backup is stolen or misconfigured and exposed, encryption at rest
+    is what keeps the data unreadable. Note: since March 2025, PCI DSS no longer accepts
+    whole-disk encryption alone — it must be at the file or column level for cardholder data.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: "$"
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "3.5.1"
+        relationship: equal
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.DS-01"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.24"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)(3)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.15"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1530"
+      mitigation: "M1041"
+  evidence_examples:
+    - "Config export or architecture doc showing column/file-level encryption (not just full-disk) for sensitive fields"
+  course_link: "Week 6 - asset security, data protection"
+  source: "securitymetrics.com PCI DSS 3.5.1 full-disk encryption deprecation; nist.gov CSF 2.0 PR.DS-01; ftc.gov 314.4(c)(3); dfs.ny.gov 500.15; attack.mitre.org M1041"
+
+- id: DAT-03
+  title: Encryption in transit (TLS 1.2+) for all data flows
+  question: "Is data always encrypted while traveling between your systems, your users, and your vendors (e.g. HTTPS everywhere)?"
+  why_it_matters: >
+    Unencrypted traffic can be intercepted and read on any network it passes through,
+    including public Wi-Fi and compromised routers.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "4.2.1"
+        relationship: equal
+    soc2:
+      - ref: "CC6.1"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.DS-02"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.24"
+        relationship: equal
+      - ref: "A.8.20"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(3)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.15"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1557"
+      mitigation: "M1041"
+  evidence_examples:
+    - "TLS configuration scan/report (e.g. SSL Labs) showing no connections below TLS 1.2"
+  course_link: "Week 6 - asset security, data protection"
+  source: "pcicompliancehub.com PCI DSS 4.2.1; AICPA TSC CC6.1 (encryption point of focus); nist.gov CSF 2.0 PR.DS-02; ftc.gov 314.4(c)(3); dfs.ny.gov 500.15"
+
+- id: DAT-04
+  title: Card data tokenized or handled via PCI-compliant third party (scope reducer)
+  question: "If you handle card payments, do you use tokenization or a hosted payment page so raw card numbers never touch your own servers?"
+  why_it_matters: >
+    This is a scope-reduction move, not just a security one: tokenizing card data or
+    outsourcing it to a PCI-compliant processor (Stripe, etc.) can remove most of PCI DSS's
+    ~280 sub-requirements from your scope entirely, because you never store, process, or
+    transmit raw cardholder data. For a seed-stage startup, this is usually the highest-leverage
+    decision in the entire control library.
+  type: [Technical]
+  function: [Preventive]
+  applies_if:
+    handles_card_data: true
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "N/A — scope reducer, not a numbered requirement"
+        relationship: superset
+  evidence_examples:
+    - "Vendor attestation (e.g. processor's PCI AOC) and architecture diagram showing no raw PAN storage"
+  course_link: "Week 6 - asset security (CISSP Ch. 5 scope reduction)"
+  source: "Confirmed via web search 2026-12-05: PCI DSS 4.0.1 has no single numbered clause for tokenization — it is a scope-reduction method documented in the PCI SSC Information Supplement 'Tokenization Guidelines' and reflected in reduced SAQ eligibility (e.g. SAQ A for fully outsourced card data). The ref is intentionally non-numeric rather than guessed; relationship is 'superset' because this control removes the need for dozens of other PCI DSS requirements rather than satisfying one specific clause."
+
+- id: DAT-05
+  title: Data retention and secure disposal policy
+  question: "Do you have a rule for how long you keep data, and a defined way to securely delete it once you no longer need it?"
+  why_it_matters: >
+    Data you no longer need but still store is pure risk with zero benefit — it's one
+    more thing that can leak and one more thing to secure, for no business reason.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "3.2.1"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.10"
+        relationship: equal
+      - ref: "A.7.14"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(6)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.13"
+        relationship: equal
+  evidence_examples:
+    - "Written retention schedule and disposal log/certificate of destruction"
+  course_link: "Week 6 - asset security, data classification"
+  source: "oneuptime.com / strac.io PCI DSS 3.2.1 retention & disposal; dataguard.com A.8.10/A.7.14; ftc.gov 314.4(c)(6); dfs.ny.gov 500.13"

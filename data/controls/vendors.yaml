@@ -1,0 +1,188 @@
+# Vendor controls (VEN-01..05)
+# Mapping relationships: equal | subset | superset | intersect
+# Checked against current framework versions on 2026-12-05.
+
+- id: VEN-01
+  title: "Vendor risk assessment before onboarding critical third parties"
+  question: "Before signing up with a critical vendor (cloud provider, payment processor, HR tool), do you check their security posture first?"
+  why_it_matters: >
+    Your security is only as strong as your weakest vendor - a vendor breach is still your incident if
+    they held your customer data. Vendor risk assessment is both a NYDFS and GLBA legal requirement for
+    many fintechs, not just best practice.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.8"
+        relationship: intersect
+    soc2:
+      - ref: "CC9.2"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "GV.SC-07"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.19"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(f)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.11"
+        relationship: equal
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Vendor security questionnaire or SOC 2 report requested and reviewed before signing"
+    - "Vendor risk tier assigned (critical/high/medium/low) based on data access"
+  course_link: "Week 4 - risk management; Week 6 - vendor/contract law (GLBA is law, NIST CSF is voluntary)"
+  source: "https://www.upguard.com/blog/23-ny-crr-tprm-compliance ; checked 2026-12-05"
+
+- id: VEN-02
+  title: "Data processing agreements / BAAs with vendors handling sensitive data"
+  question: "Do your contracts with vendors that touch customer or financial data include specific security and privacy obligations?"
+  why_it_matters: >
+    Without a signed agreement spelling out security requirements, you have no contractual leverage if
+    a vendor mishandles your data - and NYDFS explicitly requires these contract terms for covered entities.
+  type: [Administrative]
+  function: [Preventive, Deterrent]
+  applies_if: {}
+  effort: medium
+  cost: "$"
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.8"
+        relationship: intersect
+    soc2:
+      - ref: "CC9.2"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.SC-07"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.20"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(f)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.11"
+        relationship: equal
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Signed DPA or BAA on file for each vendor handling sensitive/customer data"
+    - "Contract clause requiring MFA, encryption, and breach notification from the vendor (per NYDFS 500.11)"
+  course_link: "Week 6 - laws and compliance, contracting"
+  source: "https://www.isms.online/iso-27001/annex-a-2022/8-22-segregation-of-networks-2022/ (A.5.20 context) ; checked 2026-12-05"
+
+- id: VEN-03
+  title: "Subprocessor list maintained and disclosed"
+  question: "Do you keep an up-to-date list of every third party that has access to your customer data (including your vendors' vendors), and can you share it if asked?"
+  why_it_matters: >
+    You can't assess a risk you don't know about - subprocessors (a vendor's own vendors) are a common
+    blind spot, and PCI DSS explicitly requires a maintained list of parties with access to account data.
+  type: [Administrative]
+  function: [Detective]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.8"
+        relationship: equal
+    soc2:
+      - ref: "CC9.2"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.SC-07"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.21"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.11"
+        relationship: intersect
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Maintained, dated list of third-party service providers and what each one can access"
+    - "Subprocessor list published or available on request (common in a startup's own customer contracts)"
+  course_link: "Week 4 - risk management; Week 6 - vendor/supply chain"
+  source: "https://dev.to/mirrorshadeco/iso-27001-supplier-relationships-annex-a-519-to-522-explained-4lnj ; checked 2026-12-05"
+
+- id: VEN-04
+  title: "Vendor access reviewed/revoked on contract termination"
+  question: "When you stop working with a vendor, is their access to your systems and data removed right away?"
+  why_it_matters: >
+    Access left active after a contract ends is a lingering, often-forgotten door into your systems -
+    NIST CSF explicitly calls out planning for what happens after a vendor relationship ends.
+  type: [Technical, Administrative]
+  function: [Preventive, Corrective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.8"
+        relationship: intersect
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.SC-10"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.22"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(f)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.11"
+        relationship: intersect
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1018"
+  evidence_examples:
+    - "Offboarding checklist item for vendor access removal, with a timestamp"
+    - "Access review showing no active credentials for terminated vendors"
+  course_link: "Week 4 - risk management (post-relationship risk); Week 5 - access control"
+  source: "https://www.securityscientist.net/blog/12-questions-and-answers-about-user-account-management-m1018/ ; checked 2026-12-05"
+
+- id: VEN-05
+  title: "Cloud/SaaS vendor SOC 2 reports reviewed annually"
+  question: "For your critical cloud and SaaS vendors, do you request and actually read their SOC 2 (or equivalent) report once a year?"
+  why_it_matters: >
+    A vendor's security posture changes over time - a one-time check at signup isn't enough; ongoing
+    monitoring is what both SOC 2 and NYDFS expect for vendor relationships.
+  type: [Administrative]
+  function: [Detective]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.8"
+        relationship: intersect
+    soc2:
+      - ref: "CC9.2"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "GV.SC-07"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.22"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(f)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.11"
+        relationship: intersect
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Annual log of SOC 2 reports requested and reviewed, with any findings noted"
+    - "Dated note on any exceptions found in a vendor's SOC 2 report and how they were addressed"
+  course_link: "Week 4 - risk management; Week 1 - market benchmark (this is literally what Vanta/Drata automate)"
+  source: "see docs/benchmark/README.md for how commercial GRC tools automate this; checked 2026-12-05"

@@ -1,0 +1,170 @@
+# Resilience controls (RES-01..05)
+# Mapping relationships: equal | subset | superset | intersect
+# Checked against current framework versions on 2026-12-05.
+# Note: PCI DSS 4.0.1 has no dedicated BCP/DRP/insurance requirement topic, so pci_dss_4_0_1 is omitted
+# below rather than forced, per compliance-mapper.md rule 3 (don't invent a weak mapping).
+
+- id: RES-01
+  title: "Business continuity plan (BCP) documented"
+  question: "Do you have a written plan for keeping the business running if something major goes wrong (outage, disaster, key vendor failure)?"
+  why_it_matters: >
+    Without a written plan, a crisis is improvised in real time by whoever happens to be available -
+    exactly when mistakes are most costly.
+  type: [Administrative]
+  function: [Corrective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    soc2:
+      - ref: "CC9.1"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "GV.RM"
+        relationship: intersect
+      - ref: "ID.IM-04"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.29"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(h)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.16"
+        relationship: intersect
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Written BCP identifying critical functions, dependencies, and fallback procedures"
+    - "Date of last BCP review/update"
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286"
+  source: "https://www.isms.online/iso-27001/annex-a-2022/5-30-readiness-for-business-continuity-2022/ (A.5.29 context) ; checked 2026-12-05"
+
+- id: RES-02
+  title: "Disaster recovery plan (DRP) with defined RTO/RPO"
+  question: "If your main systems went down, do you know how fast you need to be back up (RTO) and how much data you can afford to lose (RPO) - and have you planned for it?"
+  why_it_matters: >
+    Without defined recovery targets, "we'll restore from backup eventually" isn't a plan - RTO/RPO turn
+    recovery into something you can actually test and hold a vendor or team accountable to.
+  type: [Administrative, Technical]
+  function: [Corrective]
+  applies_if: {}
+  effort: high
+  cost: "$"
+  mappings:
+    soc2:
+      - ref: "CC9.1"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.IR-03"
+        relationship: equal
+      - ref: "RC.RP-01"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.30"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(h)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.16"
+        relationship: intersect
+  mitre_attack_mitigations:
+    - technique: "T1486"
+      mitigation: "M1053"
+  evidence_examples:
+    - "Documented RTO/RPO per critical system"
+    - "Test log showing a DR exercise met (or missed, with remediation) the stated RTO/RPO"
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286"
+  source: "https://www.isms.online/iso-27001/annex-a-2022/5-30-readiness-for-business-continuity-2022/ ; checked 2026-12-05"
+
+- id: RES-03
+  title: "Incident response tabletop exercise conducted annually"
+  question: "Has your team actually practiced what to do in a security incident - a tabletop walkthrough, not just a written plan sitting unused?"
+  why_it_matters: >
+    A plan nobody has rehearsed usually falls apart on first contact with a real incident - a tabletop
+    exercise finds the gaps (who do we call? who has access to what?) before a real breach does.
+  type: [Administrative]
+  function: [Detective, Corrective]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.10"
+        relationship: intersect
+    soc2:
+      - ref: "CC7.3"
+        relationship: intersect
+      - ref: "CC7.4"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "ID.IM-04"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.24"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(h)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.16"
+        relationship: equal
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Dated tabletop exercise record: scenario used, participants, findings, follow-up actions"
+    - "Updated IR plan reflecting lessons learned from the exercise"
+  course_link: "Week 4 - BCP/DRP, incident response"
+  source: "https://hightable.io/iso-27001-annex-a-5-24-information-security-incident-management-planning-and-preparation/ ; checked 2026-12-05"
+
+- id: RES-04
+  title: "Single points of failure identified and documented"
+  question: "Have you identified the people, systems, or vendors that, if they failed or disappeared, would stop the business from operating?"
+  why_it_matters: >
+    You can't fix a single point of failure you haven't acknowledged - this is often a specific employee
+    ("only Maria knows how deploys work") as much as it is a server.
+  type: [Technical, Administrative]
+  function: [Preventive, Detective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    nist_csf_2_0:
+      - ref: "PR.IR-03"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.6"
+        relationship: intersect
+      - ref: "A.5.30"
+        relationship: intersect
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Documented list of single points of failure (systems, vendors, and key personnel) with mitigation status"
+  course_link: "Week 4 - BCP/DRP, risk register"
+  source: "https://www.resiplan.eu/en/blog/nist-csf-subcategories-list (PR.IR-03 implementation examples) ; checked 2026-12-05"
+
+- id: RES-05
+  title: "Insurance (cyber liability) coverage reviewed"
+  question: "Do you have cyber liability insurance, and have you checked recently that the coverage still matches what your business actually handles?"
+  why_it_matters: >
+    Insurance doesn't prevent an incident, but it's a real financial backstop for a startup that can't
+    otherwise absorb breach response, legal, and notification costs - and it's a textbook example of a
+    compensating control when a company can't fully eliminate a risk on its own.
+  type: [Administrative]
+  function: [Compensating]
+  applies_if: {}
+  effort: low
+  cost: "$$"
+  mappings:
+    soc2:
+      - ref: "CC9.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.RM"
+        relationship: intersect
+  mitre_attack_mitigations: []
+  evidence_examples:
+    - "Current cyber liability policy document"
+    - "Dated note on when coverage amount/scope was last reviewed against current business risk"
+  course_link: "Week 6 - control types (compensating controls); Week 4 - risk appetite and tolerance"
+  source: "general risk-transfer concept, CISSP Ch. 2-3; no single framework clause - included as risk-register context, checked 2026-12-05"

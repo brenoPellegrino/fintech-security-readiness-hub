@@ -1,0 +1,193 @@
+# Governance controls (GOV-01..05)
+# Verified 2026-12-05 against: PCI SSC PCI-DSS-v4_0_1.pdf, AICPA SOC 2 TSC (2017, rev. 2022),
+# NIST CSF 2.0 (nist.gov/cyberframework), ISO/IEC 27001:2022 Annex A (via dataguard.com/sprinto.com summaries),
+# FTC Safeguards Rule 16 CFR 314.4, NYDFS 23 NYCRR 500 (amended 2023).
+# Note: ISO 27001 risk-assessment requirements (clause 6.1.2 / 8.2) live in the standard's main
+# clauses, not Annex A, so GOV-03 has no iso27001_2022 entry below — Annex A genuinely has no
+# dedicated "risk register" control. Worth calling out in the app's compliance view as a caveat.
+
+- id: GOV-01
+  title: Written information security policy exists and is reviewed annually
+  question: "Do you have a written security policy that leadership has approved, and do you re-check it at least once a year?"
+  why_it_matters: >
+    Without a written policy, security decisions are made ad hoc and no one is accountable.
+    Several frameworks treat an approved, current policy as the foundation everything else
+    is built on. NYDFS requires annual board/senior-officer approval of this exact document.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.1.1"
+        relationship: equal
+      - ref: "12.1.2"
+        relationship: equal
+    soc2:
+      - ref: "CC1.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "GV.PO-01"
+        relationship: equal
+      - ref: "GV.PO-02"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.1"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(g)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.03"
+        relationship: equal
+  evidence_examples:
+    - "Signed/approved copy of the information security policy with version history"
+    - "Board or senior-officer approval record (satisfies NYDFS 500.03)"
+  course_link: "Week 1 - ISMS, governance, CIA triad"
+  source: "https://www.pcisecuritystandards.org (PCI DSS v4.0.1); nist.gov/cyberframework; dataguard.com/iso-27001/annex-a (ISO 27001:2022 Annex A); ftc.gov (16 CFR 314.4); dfs.ny.gov (23 NYCRR 500.03)"
+
+- id: GOV-02
+  title: Named individual (or role) owns security responsibility
+  question: "Is there one specific person (even part-time or fractional) who is accountable for security at your company?"
+  why_it_matters: >
+    GLBA legally requires naming a single "Qualified Individual" responsible for the security
+    program — this is one of the few places where "the whole team owns it" is not acceptable
+    to a regulator or an auditor.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.1.4"
+        relationship: equal
+    soc2:
+      - ref: "CC1.3"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "GV.RR-01"
+        relationship: equal
+      - ref: "GV.RR-02"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.5.2"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(a)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.04"
+        relationship: equal
+  evidence_examples:
+    - "Org chart or written designation naming the Qualified Individual / CISO-equivalent"
+  course_link: "Week 1 - ISMS, governance, CIA triad"
+  source: "pcicompliancehub.com/docs/pci-dss/requirements/12-security-policy/12-1-4; ftc.gov 16 CFR 314.4(a); dfs.ny.gov 23 NYCRR 500.04"
+
+- id: GOV-03
+  title: Risk register maintained with likelihood × impact scoring
+  question: "Do you keep a running list of your top security risks, each rated by how likely it is and how bad it would be?"
+  why_it_matters: >
+    A risk register is the NIST IR 8286 practice of turning vague worry ("we might get hacked")
+    into a prioritized, defensible list leadership can actually act on and budget against.
+  type: [Administrative]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.3.1"
+        relationship: intersect
+    soc2:
+      - ref: "CC3.2"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "GV.RM-06"
+        relationship: equal
+      - ref: "ID.RA-05"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(b)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.09"
+        relationship: equal
+  evidence_examples:
+    - "Risk register spreadsheet or tool export showing scored risks and owners"
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286A risk register"
+  source: "AICPA TSC CC3.2; ftc.gov 16 CFR 314.4(b); dfs.ny.gov 23 NYCRR 500.09; NIST IR 8286 series"
+
+- id: GOV-04
+  title: Security incident response plan documented
+  question: "If something went wrong tomorrow (a breach, ransomware, a leaked key), does everyone know exactly who does what?"
+  why_it_matters: >
+    Incidents are far more expensive when the first hour is spent figuring out who's in charge
+    instead of containing the damage. All six frameworks in this Hub require a written plan,
+    not just a verbal understanding.
+  type: [Administrative]
+  function: [Corrective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.10.1"
+        relationship: equal
+    soc2:
+      - ref: "CC7.4"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "ID.IM-04"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.24"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(h)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.16"
+        relationship: equal
+  evidence_examples:
+    - "Written incident response plan with roles, escalation paths, and contact list"
+    - "Record of annual plan review/test (PCI DSS 12.10.1 requires this at least every 12 months)"
+  course_link: "Week 4 - BCP/DRP, incident response"
+  source: "securitymetrics.com PCI DSS 12.10.1 summary; AICPA TSC CC7.4; dataguard.com A.5.24; ftc.gov 314.4(h); dfs.ny.gov 500.16"
+
+- id: GOV-05
+  title: Data breach notification procedure defined (state + GLBA timelines)
+  question: "Do you know exactly who you'd have to notify, and how fast, if customer data was exposed?"
+  why_it_matters: >
+    Notification deadlines are not optional and not uniform: GLBA, NYDFS, and individual
+    U.S. states each impose different triggers and timelines. Finding this out mid-breach is
+    the worst possible time.
+  type: [Administrative]
+  function: [Corrective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "12.10.1"
+        relationship: intersect
+    soc2:
+      - ref: "CC2.3"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "RS.CO-02"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.26"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "16 CFR 314.5"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.17"
+        relationship: equal
+  evidence_examples:
+    - "Written breach notification procedure listing regulators, timelines, and notification templates"
+  course_link: "Week 4 - BCP/DRP, incident response; Week 6 - laws & compliance"
+  source: "AICPA TSC CC2.3; dfs.ny.gov 23 NYCRR 500.17; FTC 16 CFR 314.5 'Notification requirement' (effective 2024-05-13: notify FTC within 30 days of a breach affecting 500+ consumers) confirmed via ftc.gov, checked 2026-12-05."

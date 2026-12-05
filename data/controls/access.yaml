@@ -1,0 +1,194 @@
+# Access controls (AC-01..05)
+# Verified 2026-12-05. Same framework version set as governance.yaml.
+
+- id: AC-01
+  title: MFA enforced for all privileged/admin accounts
+  question: "Do admin and other high-privilege accounts require a second factor (not just a password) to log in?"
+  why_it_matters: >
+    Stolen or guessed passwords are the #1 way attackers get in. MFA is the single
+    highest-leverage control in this entire library — it is explicitly mandatory (not
+    optional) under PCI DSS, GLBA, and NYDFS for exactly this reason.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "8.4.2"
+        relationship: equal
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AA-03"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.5"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)(5)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.12"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1032"
+    - technique: "T1110"
+      mitigation: "M1032"
+  evidence_examples:
+    - "Screenshot/config export showing MFA enforced for all admin roles"
+  course_link: "Week 5 - security operations, least privilege, access control"
+  source: "pcicompliancehub.com PCI DSS 8.4.2; ftc.gov 16 CFR 314.4(c)(5); dfs.ny.gov 23 NYCRR 500.12; attack.mitre.org M1032"
+
+- id: AC-02
+  title: Least-privilege access model (no shared/generic admin accounts)
+  question: "Does each person have only the access they need for their job, with no generic 'admin' logins shared between people?"
+  why_it_matters: >
+    Shared admin accounts make it impossible to know who did what, and over-broad access
+    means one compromised account can do far more damage than it should.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "7.2.1"
+        relationship: equal
+      - ref: "8.2.2"
+        relationship: intersect
+    soc2:
+      - ref: "CC6.3"
+        relationship: equal
+    nist_csf_2_0:
+      - ref: "PR.AA-05"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.8.2"
+        relationship: equal
+      - ref: "A.5.15"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: equal
+    nydfs_500:
+      - ref: "500.07"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1026"
+  evidence_examples:
+    - "Documented access-control model (roles -> permissions) and confirmation no shared admin logins exist"
+  course_link: "Week 5 - least privilege"
+  source: "pcicompliancehub.com PCI DSS 7.2.1 / 8.2.2; AICPA TSC CC6.3; dataguard.com A.8.2/A.5.15; dfs.ny.gov 500.07"
+
+- id: AC-03
+  title: Unique credentials per user, no credential sharing
+  question: "Does every person log in with their own username and password — never a shared login?"
+  why_it_matters: >
+    Shared credentials destroy accountability: if something goes wrong, you can't tell
+    who was actually logged in at the time.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "8.2.1"
+        relationship: equal
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AA-01"
+        relationship: equal
+    iso27001_2022:
+      - ref: "A.5.16"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.07"
+        relationship: intersect
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1018"
+  evidence_examples:
+    - "User account list showing 1:1 mapping of accounts to individuals"
+  course_link: "Week 5 - access control, identity management"
+  source: "pcicompliancehub.com PCI DSS 8.2.1; dataguard.com A.5.16 Identity Management"
+
+- id: AC-04
+  title: Session timeout / automatic lockout on inactive sessions
+  question: "If someone walks away from their computer while logged in, does the session lock or log out on its own?"
+  why_it_matters: >
+    An unattended, still-logged-in session is a free pass for anyone who walks by — no
+    password needed.
+  type: [Technical]
+  function: [Preventive]
+  applies_if: {}
+  effort: low
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "8.2.8"
+        relationship: equal
+    soc2:
+      - ref: "CC6.1"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AA-03"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.8.5"
+        relationship: intersect
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: intersect
+  evidence_examples:
+    - "Config export showing idle-session timeout value (PCI DSS requires 15 minutes or less)"
+  course_link: "Week 5 - access control"
+  source: "pcicompliancehub.com PCI DSS 8.2.8"
+
+- id: AC-05
+  title: Privileged access reviewed quarterly
+  question: "Every three months, does someone specifically re-check who has admin-level access and whether they still need it?"
+  why_it_matters: >
+    Privileged accounts are the highest-value targets for attackers, so they warrant a
+    tighter review cadence than regular user access (compare PPL-05's annual baseline).
+    Reviewing quarterly already satisfies PCI DSS's 6-month minimum.
+  type: [Administrative, Technical]
+  function: [Detective]
+  applies_if: {}
+  effort: medium
+  cost: free
+  mappings:
+    pci_dss_4_0_1:
+      - ref: "7.2.4"
+        relationship: superset
+    soc2:
+      - ref: "CC6.3"
+        relationship: intersect
+    nist_csf_2_0:
+      - ref: "PR.AA-05"
+        relationship: intersect
+    iso27001_2022:
+      - ref: "A.8.2"
+        relationship: equal
+    glba_safeguards:
+      - ref: "314.4(c)(1)"
+        relationship: intersect
+    nydfs_500:
+      - ref: "500.07"
+        relationship: equal
+  mitre_attack_mitigations:
+    - technique: "T1078"
+      mitigation: "M1026"
+  evidence_examples:
+    - "Quarterly privileged-access review log with reviewer sign-off and changes made"
+  course_link: "Week 5 - least privilege, security operations"
+  source: "pcicompliancehub.com PCI DSS 7.2.4; dataguard.com A.8.2; dfs.ny.gov 500.07"
