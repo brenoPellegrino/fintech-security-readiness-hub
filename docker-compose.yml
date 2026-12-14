@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: securityhub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: securityhub
+      POSTGRES_USER: securityhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file, never commit it}
+    ports:
+      - "5432:5432"
+    volumes:
+      - securityhub-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  securityhub-postgres-data:
