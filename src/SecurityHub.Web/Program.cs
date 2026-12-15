@@ -5,6 +5,7 @@ using MudBlazor.Services;
 using SecurityHub.Web.Components;
 using SecurityHub.Web.Components.Account;
 using SecurityHub.Core.Controls;
+using SecurityHub.Core.Risks;
 using SecurityHub.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +45,9 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 
 builder.Services.AddSingleton(_ =>
     ControlLibrary.LoadFromDirectory(Path.Combine(AppContext.BaseDirectory, "data", "controls")));
+
+builder.Services.AddSingleton(_ =>
+    RiskLibrary.LoadFromDirectory(Path.Combine(AppContext.BaseDirectory, "data", "risks")));
 
 var app = builder.Build();
 

@@ -1,0 +1,219 @@
+@page "/risk-register"
+@attribute [Authorize]
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+@inject ControlLibrary ControlLibrary
+@inject RiskLibrary RiskLibrary
+
+<PageTitle>Risk Register - Fintech Security Readiness Hub</PageTitle>
+
+@if (!_loaded)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_profile is null)
+{
+    <MudAlert Severity="Severity.Warning">
+        Please complete your <MudLink Href="/profile">startup profile</MudLink> and
+        <MudLink Href="/assessment">assessment</MudLink> before viewing the risk register.
+    </MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.h4" GutterBottom="true">Risk Register</MudText>
+    <MudText Typo="Typo.body2" Class="mb-4">
+        Exposure = likelihood &times; impact (1&ndash;25), per NIST IR 8286. Residual exposure reflects
+        your current assessment answers; a risk is never scored below 1 just because every known control
+        is in place.
+    </MudText>
+
+    <MudSimpleTable Dense="true" Hover="true" Class="mb-8">
+        <thead>
+            <tr>
+                <th>Risk</th>
+                <th>Category</th>
+                <th>Inherent</th>
+                <th>Residual</th>
+                <th>Band</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var score in _scores)
+            {
+                <tr>
+                    <td>@score.Risk.Title</td>
+                    <td>@score.Risk.Category</td>
+                    <td>@score.Risk.InherentExposure</td>
+                    <td>@score.ResidualExposure</td>
+                    <td><MudChip T="string" Color="@BandColor(score.Band)" Size="Size.Small">@FormatBand(score.Band)</MudChip></td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+
+    <MudText Typo="Typo.h4" GutterBottom="true">Plan of Action &amp; Milestones</MudText>
+
+    @if (_activePoamRows.Count == 0)
+    {
+        <MudAlert Severity="Severity.Success">No open POA&amp;M items &mdash; every risk is within tolerance.</MudAlert>
+    }
+    else
+    {
+        @foreach (var row in _activePoamRows)
+        {
+            <MudCard Class="mb-4" Outlined="true">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle1">@row.Entry.Code &mdash; @row.Score.Risk.Title</MudText>
+                    <MudText Typo="Typo.body2" Class="mb-2">@(row.Suggestion?.WeaknessDescription ?? row.Score.Risk.Title)</MudText>
+                    <MudText Typo="Typo.caption">
+                        Residual exposure: @row.Score.ResidualExposure (@FormatBand(row.Score.Band))
+                    </MudText>
+
+                    <MudGrid Class="mt-2">
+                        <MudItem xs="12" md="4">
+                            <MudSelect T="PoamStatus" Label="Status" Value="row.Entry.Status"
+                                       ValueChanged="@(v => OnStatusChanged(row, v))">
+                                @foreach (var status in Enum.GetValues<PoamStatus>())
+                                {
+                                    <MudSelectItem T="PoamStatus" Value="status">@status</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudTextField T="string" Label="Owner" Value="@row.Entry.Owner"
+                                          ValueChanged="@(v => OnFieldChanged(row, () => row.Entry.Owner = v))" />
+                        </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudDatePicker Label="Scheduled completion"
+                                           Date="@row.Entry.ScheduledCompletionDate.ToDateTime(TimeOnly.MinValue)"
+                                           DateChanged="@(v => OnScheduledDateChanged(row, v))" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudTextField T="string" Label="Resources required" Lines="2"
+                                          Value="@row.Entry.ResourcesRequired"
+                                          ValueChanged="@(v => OnFieldChanged(row, () => row.Entry.ResourcesRequired = v))" />
+                        </MudItem>
+                        @if (row.Entry.Status == PoamStatus.AcceptedException)
+                        {
+                            <MudItem xs="12" md="6">
+                                <MudTextField T="string" Label="Exception approved by" Required="true"
+                                              Value="@row.Entry.ExceptionApprovedBy"
+                                              ValueChanged="@(v => OnFieldChanged(row, () => row.Entry.ExceptionApprovedBy = v))" />
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudTextField T="string" Label="Exception rationale" Lines="2" Required="true"
+                                              Value="@row.Entry.ExceptionRationale"
+                                              ValueChanged="@(v => OnFieldChanged(row, () => row.Entry.ExceptionRationale = v))" />
+                            </MudItem>
+                        }
+                        @if (row.Suggestion is { RecommendedControlIds.Count: > 0 })
+                        {
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.caption">
+                                    Recommended controls: @string.Join(", ", row.Suggestion.RecommendedControlIds)
+                                </MudText>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                </MudCardContent>
+            </MudCard>
+        }
+    }
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loaded;
+    private CompanyProfile? _profile;
+    private List<RiskScore> _scores = [];
+    private List<PoamRow> _activePoamRows = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        _profile = await Db.CompanyProfiles.FirstOrDefaultAsync(p => p.OwnerUserId == userId);
+
+        if (_profile is not null)
+        {
+            var answers = (await Db.AssessmentResponses
+                    .Where(r => r.CompanyProfileId == _profile.Id)
+                    .ToListAsync())
+                .ToDictionary(r => r.ControlId, r => r.Answer);
+
+            _scores = RiskLibrary.Risks
+                .Select(risk => RiskScoringService.Score(risk, answers))
+                .OrderByDescending(s => s.ResidualExposure)
+                .ToList();
+
+            var controlsById = ControlLibrary.Controls.ToDictionary(c => c.Id);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var existingEntries = await Db.PoamEntries
+                .Where(e => e.CompanyProfileId == _profile.Id)
+                .ToListAsync();
+
+            var result = PoamReconciler.Reconcile(
+                _scores, controlsById, answers, existingEntries, _profile.Id, today, DateTimeOffset.UtcNow);
+
+            Db.PoamEntries.AddRange(result.EntriesToAdd);
+            await Db.SaveChangesAsync();
+
+            _activePoamRows = result.ActiveRows.ToList();
+        }
+
+        _loaded = true;
+    }
+
+    private async Task OnStatusChanged(PoamRow row, PoamStatus status)
+    {
+        row.Entry.Status = status;
+        row.Entry.ClosedUtc = status == PoamStatus.Closed ? DateTimeOffset.UtcNow : null;
+        await SaveEntryAsync(row.Entry);
+    }
+
+    private Task OnFieldChanged(PoamRow row, Action setter)
+    {
+        setter();
+        return SaveEntryAsync(row.Entry);
+    }
+
+    private Task OnScheduledDateChanged(PoamRow row, DateTime? value)
+    {
+        if (value is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        row.Entry.ScheduledCompletionDate = DateOnly.FromDateTime(value.Value);
+        return SaveEntryAsync(row.Entry);
+    }
+
+    private async Task SaveEntryAsync(PoamEntry entry)
+    {
+        entry.LastUpdatedUtc = DateTimeOffset.UtcNow;
+        await Db.SaveChangesAsync();
+    }
+
+    private static Color BandColor(RiskExposureBand band) => band switch
+    {
+        RiskExposureBand.WithinAppetite => Color.Success,
+        RiskExposureBand.Watch => Color.Info,
+        RiskExposureBand.ActionRequired => Color.Warning,
+        RiskExposureBand.Urgent => Color.Error,
+        _ => Color.Default,
+    };
+
+    private static string FormatBand(RiskExposureBand band) => band switch
+    {
+        RiskExposureBand.WithinAppetite => "Within appetite",
+        RiskExposureBand.Watch => "Watch",
+        RiskExposureBand.ActionRequired => "Action required",
+        RiskExposureBand.Urgent => "Urgent",
+        _ => band.ToString(),
+    };
+}

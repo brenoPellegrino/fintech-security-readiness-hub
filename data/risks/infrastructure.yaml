@@ -1,0 +1,62 @@
+# Infrastructure risks (RISK-INF-01..03)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-INF-01
+  title: "Internet-facing cloud resource compromised via default or misconfigured settings"
+  description: >
+    Threat: automated scanners that continuously probe the internet for open ports, default
+    credentials, and permissive storage buckets — often finding a new resource within minutes of it
+    going live. Vulnerability: cloud accounts and servers left on default settings instead of a hardened
+    baseline (e.g., a CIS Benchmark). Asset at risk: the compromised resource itself, and anything
+    reachable from it if the environment isn't segmented. Impact: this is frequently the very first
+    foothold in a larger breach, not the end of one — it's the open door, not the theft itself.
+  category: Infrastructure
+  inherent_likelihood: 4
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: INF-01
+      weight: 0.6
+    - control_id: INF-05
+      weight: 0.4
+  csf_function: Protect
+  course_link: "Week 5 - security operations, baselines and hardening"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-01; MITRE ATT&CK T1190 Exploit Public-Facing Application, mitigation M1047 Audit"
+
+- id: RISK-INF-02
+  title: "A breach in a lower environment (dev/staging) reaches production"
+  description: >
+    Threat: an attacker who compromises a test environment, which is almost always less protected than
+    production. Vulnerability: without network segmentation, dev/staging credentials, connections, or
+    code paths can reach production systems directly. Asset at risk: production customer financial data,
+    even though the initial break-in happened somewhere "low value." Impact: the business consequence
+    is identical to a direct production breach, but it started in a place the company considered low risk
+    and therefore under-protected — a classic blind spot.
+  category: Infrastructure
+  inherent_likelihood: 3
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: INF-02
+      weight: 1.0
+  csf_function: Protect
+  course_link: "Week 5 - security operations, network security controls"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-01; MITRE ATT&CK T1021 Remote Services, mitigation M1030 Network Segmentation"
+
+- id: RISK-INF-03
+  title: "An incident goes undetected for weeks because nothing is logged or monitored"
+  description: >
+    Threat: any attacker who successfully gets in, from any vector. Vulnerability: without logging and
+    monitoring on critical systems, there is no record to investigate and no one watching for suspicious
+    activity in real time. Asset at risk: the ability to detect, scope, and respond to any incident at
+    all — this risk compounds every other risk in this register. Impact: most breaches at small
+    companies are discovered weeks or months after the fact, specifically because nothing was being
+    recorded or reviewed — by the time it's found, damage and scope have both grown.
+  category: Infrastructure
+  inherent_likelihood: 4
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: INF-03
+      weight: 1.0
+  csf_function: Detect
+  course_link: "Week 5 - security operations, logging and monitoring"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-04; MITRE ATT&CK T1562 Impair Defenses, mitigation M1047"

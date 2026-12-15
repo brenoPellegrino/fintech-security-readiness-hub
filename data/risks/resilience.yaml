@@ -1,0 +1,67 @@
+# Resilience risks (RISK-RES-01..03)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-RES-01
+  title: "A major outage or disaster stops the business with no plan to recover"
+  description: >
+    Threat: any major disruptive event — a cloud region outage, a ransomware attack, a key vendor
+    failing, a natural disaster affecting an office or data center. Vulnerability: no written business
+    continuity plan means the response is improvised in real time by whoever happens to be available,
+    exactly when mistakes are most costly. Asset at risk: the ability of the business to keep operating
+    at all, including critical processes like payment processing or customer onboarding. Impact: for a
+    fintech, extended downtime directly damages customer trust and may violate contractual uptime
+    commitments to banking or processing partners, on top of lost revenue.
+  category: Resilience
+  inherent_likelihood: 2
+  inherent_impact: 5
+  mitigating_controls:
+    - control_id: RES-01
+      weight: 0.5
+    - control_id: RES-04
+      weight: 0.5
+  csf_function: Recover
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.RM; CISSP Ch. 3 (BCP)"
+
+- id: RISK-RES-02
+  title: "Systems go down and recovery takes longer than the business can tolerate, or loses more data than acceptable"
+  description: >
+    Threat: ransomware, hardware failure, or accidental deletion affecting a critical system.
+    Vulnerability: without a defined and tested disaster recovery plan (with explicit RTO/RPO targets)
+    and without backups that have actually been proven to restore, "we'll fix it" is a hope, not a plan.
+    Asset at risk: critical systems and the data in them, and — indirectly — every process that depends
+    on them (e.g., payment processing, KYC onboarding). Impact: directly threatens whether the company
+    can meet its own recovery time objective (RTO) and recovery point objective (RPO), which is the
+    exact BCP/DRP metric this risk should be measured against (see docs/risk-register-design.md section 6).
+  category: Resilience
+  inherent_likelihood: 3
+  inherent_impact: 5
+  mitigating_controls:
+    - control_id: RES-02
+      weight: 0.6
+    - control_id: INF-04
+      weight: 0.4
+  csf_function: Recover
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-03, RC.RP-01; MITRE ATT&CK T1486, mitigation M1053"
+
+- id: RISK-RES-03
+  title: "A real incident reveals the written plans don't actually work in practice"
+  description: >
+    Threat: any real incident that puts the IR/BCP/DRP plans to their first real test. Vulnerability: a
+    plan that has never been rehearsed (no tabletop exercise) usually has gaps that only show up under
+    pressure — unclear roles, missing contact info, access nobody remembered to grant to the right
+    person. Asset at risk: the effectiveness of every other response and recovery control in this
+    register, since an untested plan is a plan of unknown quality. Impact: lower inherent likelihood
+    than a first-time incident itself (this risk is about the plan failing, not the incident happening),
+    but it multiplies the impact of every incident scenario in this register if it materializes.
+  category: Resilience
+  inherent_likelihood: 3
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: RES-03
+      weight: 1.0
+  csf_function: Respond
+  course_link: "Week 4 - BCP/DRP, incident response"
+  source: "NIST IR 8286 (2020/Rev.1 2025); CISSP Ch. 3 (BCP testing)"

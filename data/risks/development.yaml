@@ -1,0 +1,46 @@
+# Development risks (RISK-DEV-01..02)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-DEV-01
+  title: "Leaked secret (API key, database password) in source control leads to account takeover"
+  description: >
+    Threat: automated scanners that continuously search public and private GitHub repos for exposed
+    credentials — this happens at machine speed, often within minutes of a bad commit. Vulnerability:
+    secrets (passwords, API keys, tokens) committed directly into application code instead of kept in
+    environment variables or a secrets manager. Asset at risk: whatever cloud account, database, or
+    third-party service the leaked secret unlocks. Impact: this is one of the most common real-world
+    causes of cloud account takeovers, and it requires no skill beyond running an automated scanner.
+  category: Development
+  inherent_likelihood: 4
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: DEV-01
+      weight: 1.0
+  csf_function: Protect
+  course_link: "Week 5 - security operations, secure configuration"
+  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1552 Unsecured Credentials, mitigation M1047 Audit"
+
+- id: RISK-DEV-02
+  title: "A known vulnerability in a third-party library or an unreviewed code change reaches production"
+  description: >
+    Threat: attackers who specifically target publicly known (CVE-listed) vulnerabilities in common
+    libraries, or a mistake slipping through an unreviewed code change. Vulnerability: no automated
+    dependency scanning and no required code review before merge means both known-vulnerable packages
+    and risky changes can reach production unnoticed. Asset at risk: the application itself and
+    everything it processes. Impact: most real-world breaches exploit known vulnerabilities in
+    dependencies, not novel custom-code exploits — this is a high-likelihood, high-leverage risk for any
+    software-based fintech, this project's own .NET/npm stack included.
+  category: Development
+  inherent_likelihood: 4
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: DEV-02
+      weight: 0.5
+    - control_id: DEV-03
+      weight: 0.3
+    - control_id: DEV-04
+      weight: 0.2
+  csf_function: Protect
+  course_link: "Week 5 - CVE and dependency management"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 ID.RA-01; MITRE ATT&CK T1195 Supply Chain Compromise, mitigation M1016 / M1013"

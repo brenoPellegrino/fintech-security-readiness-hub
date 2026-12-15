@@ -1,0 +1,63 @@
+# Access risks (RISK-AC-01..03)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-AC-01
+  title: "Stolen or guessed password takes over an account (no MFA)"
+  description: >
+    Threat: credential stuffing, password spraying, or a password reused from a leaked site. Vulnerability:
+    a password alone is often enough to log in when no second factor is required. Asset at risk: any
+    account without MFA, especially admin/privileged ones with broad access to customer financial data.
+    Impact: a single stolen password becomes full account takeover — PCI DSS, GLBA, and NYDFS all treat
+    MFA as effectively mandatory for exactly this reason, not as a nice-to-have.
+  category: Access
+  inherent_likelihood: 5
+  inherent_impact: 5
+  mitigating_controls:
+    - control_id: AC-01
+      weight: 1.0
+  csf_function: Protect
+  course_link: "Week 5 - security operations, least privilege, access control"
+  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1110 Brute Force / T1078 Valid Accounts, mitigation M1032 Multi-factor Authentication"
+
+- id: RISK-AC-02
+  title: "Over-broad or shared admin access turns one compromised login into full system access"
+  description: >
+    Threat: an attacker (or a mistake by an authorized user) with more access than their job requires.
+    Vulnerability: shared generic admin accounts and accounts that accumulated access over time
+    ("privilege creep") mean a single compromise can reach far more than it should, and no one can tell
+    who actually did what. Asset at risk: all systems and data reachable by the over-privileged account.
+    Impact: the blast radius of any single incident scales directly with how much access that one
+    account held — least privilege is what keeps a bad day from becoming a catastrophic one.
+  category: Access
+  inherent_likelihood: 4
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: AC-02
+      weight: 0.4
+    - control_id: AC-03
+      weight: 0.2
+    - control_id: AC-05
+      weight: 0.4
+  csf_function: Protect
+  course_link: "Week 5 - least privilege, security operations"
+  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1078 Valid Accounts, mitigation M1026 Privileged Account Management"
+
+- id: RISK-AC-03
+  title: "Unattended, still-logged-in session is used by someone else"
+  description: >
+    Threat: anyone with physical or network proximity to an unlocked, already-authenticated session
+    (an office visitor, a coworker, a shared coffee-shop Wi-Fi scenario). Vulnerability: a session that
+    never times out stays open and usable long after the legitimate user stopped actively using it.
+    Asset at risk: whatever that session had access to at the moment. Impact: low effort for the
+    attacker — no password or technical skill needed — but the damage is scoped to that one account's
+    access, which is why this risk rates lower impact than a full credential-theft scenario.
+  category: Access
+  inherent_likelihood: 2
+  inherent_impact: 2
+  mitigating_controls:
+    - control_id: AC-04
+      weight: 1.0
+  csf_function: Protect
+  course_link: "Week 5 - access control"
+  source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 8.2.8 (idle session timeout)"

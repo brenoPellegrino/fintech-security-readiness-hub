@@ -1,0 +1,72 @@
+# Governance risks (RISK-GOV-01..03)
+# Likelihood/impact scale: 1 (Low) - 5 (Very High). See docs/risk-register-design.md for the full
+# rating rubric and the formula that turns inherent scores + assessment answers into residual exposure.
+# inherent_likelihood / inherent_impact = the rating with NO controls in place (a brand-new startup,
+# nothing from data/controls/ implemented yet) — this is the NIST IR 8286 "initial/current assessment"
+# baseline before any response is applied.
+# mitigating_controls[].weight = how much of this risk's likelihood that single control is responsible
+# for holding down, on a 0-1 scale across all listed controls for that risk (weights should sum to <= 1.0
+# per risk; the remainder is residual likelihood no listed control addresses). See design doc section 3
+# for exactly how weight and the assessment answer combine into a likelihood reduction.
+# csf_function = the NIST CSF 2.0 function this risk MOST threatens if it materializes (Govern, Identify,
+# Protect, Detect, Respond, Recover) — omitted when forcing a single function would be inaccurate.
+
+- id: RISK-GOV-01
+  title: "No accountable owner for security decisions"
+  description: >
+    Threat: regulators, auditors, investors, or even the founders themselves need a single answer to
+    "who decided this is secure enough?" Vulnerability: at a pre-seed/seed fintech, security is often
+    "everyone's job," which in practice means no one's. Asset at risk: the whole security program, plus
+    GLBA/NYDFS legal standing. Impact: GLBA Safeguards Rule legally requires a named "Qualified
+    Individual"; without one, the company is non-compliant by definition regardless of what technical
+    controls exist, and no one is accountable when a decision turns out wrong.
+  category: Governance
+  inherent_likelihood: 4
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: GOV-02
+      weight: 1.0
+  csf_function: Govern
+  course_link: "Week 1 - ISMS, governance; Week 4 - NIST IR 8286 risk register"
+  source: "NIST IR 8286 (2020/Rev.1 2025), Integrating Cybersecurity and ERM — risk register ownership field; FTC 16 CFR 314.4(a) Qualified Individual requirement"
+
+- id: RISK-GOV-02
+  title: "No risk register — risks are discussed but never tracked or prioritized"
+  description: >
+    Threat: competing priorities (growth, fundraising, shipping features) crowd out security work.
+    Vulnerability: without a written, scored list of risks, the startup has no defensible way to decide
+    what to fix first or to show an investor/auditor it manages risk deliberately rather than by gut
+    feel. Asset at risk: every other security decision in the company, since none of them can be
+    prioritized against each other. Impact: the highest-exposure risk may sit unaddressed for months
+    simply because it was never written down, while a low-exposure but loud issue gets fixed first.
+  category: Governance
+  inherent_likelihood: 4
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: GOV-03
+      weight: 1.0
+  csf_function: Govern
+  course_link: "Week 4 - BCP/DRP, NIST IR 8286A risk register, exposure = likelihood x impact"
+  source: "NIST IR 8286 (2020), Section 2 — Cybersecurity Risk Register (CSRR) as the core artifact of the risk management process"
+
+- id: RISK-GOV-03
+  title: "No incident response or breach notification plan — chaos in the first hour of a real incident"
+  description: >
+    Threat: ransomware, a leaked database, or a compromised admin account will happen to some fintech
+    eventually; the question is whether this one is ready. Vulnerability: without a written IR plan and
+    a breach-notification procedure, the first hours of a real incident are spent arguing about roles
+    instead of containing damage, and legal notification deadlines (GLBA, NYDFS, state laws) can be
+    missed by accident, not malice. Asset at risk: customer financial data, regulatory standing, company
+    reputation. Impact: notification deadlines carry separate legal penalties on top of the breach
+    itself, and a slow, improvised response typically multiplies the cost and scope of the incident.
+  category: Governance
+  inherent_likelihood: 3
+  inherent_impact: 5
+  mitigating_controls:
+    - control_id: GOV-04
+      weight: 0.6
+    - control_id: GOV-05
+      weight: 0.4
+  csf_function: Respond
+  course_link: "Week 4 - BCP/DRP, incident response; Week 6 - laws & compliance (breach notification deadlines)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); FTC 16 CFR 314.4(h) and 314.5; 23 NYCRR 500.16-500.17"

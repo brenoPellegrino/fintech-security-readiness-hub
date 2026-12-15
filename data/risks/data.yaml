@@ -1,0 +1,62 @@
+# Data risks (RISK-DAT-01..03)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-DAT-01
+  title: "Sensitive data exposed because it was never classified or prioritized for protection"
+  description: >
+    Threat: a security budget and attention spread evenly across all data instead of concentrated on
+    what matters most. Vulnerability: without a classification scheme, the company cannot tell its
+    receptionist's lunch order from a customer's bank account number when deciding what to lock down
+    first. Asset at risk: the most sensitive customer financial and identity data, by default treated
+    the same as public marketing content. Impact: limited security effort gets wasted on low-value data
+    while the data that would actually hurt the business and its customers if leaked stays under-protected.
+  category: Data
+  inherent_likelihood: 3
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: DAT-01
+      weight: 1.0
+  csf_function: Identify
+  course_link: "Week 6 - asset security, data classification"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 ID.AM-05"
+
+- id: RISK-DAT-02
+  title: "Stolen or leaked database/backup exposes readable customer financial data"
+  description: >
+    Threat: a misconfigured storage bucket, a stolen laptop with a local database copy, or a breached
+    cloud account. Vulnerability: if sensitive data is stored in plain, unencrypted form at rest, every
+    one of those scenarios instantly becomes a full data breach instead of a contained incident.
+    Asset at risk: customer financial records, PII, and any card data the company stores or touches.
+    Impact: this is the single costliest failure mode in the data category — GLBA, NYDFS, and (for card
+    data) PCI DSS all treat encryption at rest as close to non-negotiable for exactly this reason.
+  category: Data
+  inherent_likelihood: 3
+  inherent_impact: 5
+  mitigating_controls:
+    - control_id: DAT-02
+      weight: 0.6
+    - control_id: DAT-04
+      weight: 0.4
+  csf_function: Protect
+  course_link: "Week 6 - asset security, data protection"
+  source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 3.5.1; MITRE ATT&CK T1530 Data from Cloud Storage, mitigation M1041 Encrypt Sensitive Information"
+
+- id: RISK-DAT-03
+  title: "Data intercepted while traveling between systems, users, or vendors"
+  description: >
+    Threat: anyone positioned on a network path the data crosses (public Wi-Fi, a compromised router,
+    a man-in-the-middle attack). Vulnerability: unencrypted connections (plain HTTP, old TLS versions)
+    let that traffic be read or altered in transit. Asset at risk: any data moving between the app,
+    customers, and third-party vendors or processors. Impact: lower likelihood than a data-at-rest
+    breach for a typical cloud-hosted startup (most managed services default to TLS today), but still
+    a real exposure wherever an integration or legacy connection was configured without enforcing it.
+  category: Data
+  inherent_likelihood: 2
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: DAT-03
+      weight: 1.0
+  csf_function: Protect
+  course_link: "Week 6 - asset security, data protection"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.DS-02; MITRE ATT&CK T1557 Adversary-in-the-Middle, mitigation M1041"

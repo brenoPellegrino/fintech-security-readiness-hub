@@ -1,0 +1,45 @@
+# People risks (RISK-PPL-01..02)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-PPL-01
+  title: "Employee clicks a phishing link or falls for a social-engineering call"
+  description: >
+    Threat: phishing and social engineering aimed at employees, not systems. Vulnerability: untrained
+    staff cannot recognize a convincing fake invoice, a fake "IT support" call, or a spoofed executive
+    email asking for a wire transfer. Asset at risk: employee credentials, customer financial data,
+    company funds. Impact: a single successful phish can hand an attacker a valid login (bypassing most
+    technical controls entirely) or trigger a fraudulent wire transfer — this is consistently one of the
+    most common breach starting points across all company sizes.
+  category: People
+  inherent_likelihood: 4
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: PPL-02
+      weight: 0.7
+    - control_id: PPL-04
+      weight: 0.3
+  csf_function: Protect
+  course_link: "Week 2 - personnel security, risk management"
+  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1566 Phishing, mitigation M1017 User Training"
+
+- id: RISK-PPL-02
+  title: "Former employee or contractor keeps access after leaving"
+  description: >
+    Threat: a departed employee, contractor, or someone who was let go on bad terms still has a working
+    login. Vulnerability: without a same-day, checklist-driven offboarding process, access removal
+    depends on someone remembering to do it manually across every system. Asset at risk: all systems
+    and data the person could reach, especially if they held admin-level access. Impact: this requires
+    zero hacking skill — it is simply an unlocked door the company forgot to close, and it is one of the
+    most common and most preventable sources of unauthorized access at small companies.
+  category: People
+  inherent_likelihood: 3
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: PPL-03
+      weight: 0.7
+    - control_id: PPL-05
+      weight: 0.3
+  csf_function: Protect
+  course_link: "Week 2 - personnel security (offboarding); Week 5 - least privilege"
+  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1078 Valid Accounts, mitigation M1018 User Account Management"

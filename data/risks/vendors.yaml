@@ -1,0 +1,48 @@
+# Vendor risks (RISK-VEN-01..02)
+# See data/risks/governance.yaml header for field conventions and docs/risk-register-design.md for the
+# full scoring model.
+
+- id: RISK-VEN-01
+  title: "A critical vendor is breached and the company's customer data goes with it"
+  description: >
+    Threat: an attacker who targets a vendor (cloud provider, payment processor, HR tool) instead of
+    the startup directly, because the vendor is an easier or higher-value target. Vulnerability: signing
+    up with a critical vendor without checking its security posture first, and without a contract that
+    obligates the vendor to specific security practices. Asset at risk: any customer or financial data
+    the vendor can access. Impact: a vendor breach is still the startup's incident in the eyes of
+    customers and regulators — "our vendor got hacked" is not a defense, and without an assessment or
+    contract terms the startup has no leverage and no advance warning.
+  category: Vendors
+  inherent_likelihood: 3
+  inherent_impact: 4
+  mitigating_controls:
+    - control_id: VEN-01
+      weight: 0.5
+    - control_id: VEN-02
+      weight: 0.3
+    - control_id: VEN-05
+      weight: 0.2
+  csf_function: Identify
+  course_link: "Week 4 - risk management; Week 6 - vendor/contract law"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.SC-07; 23 NYCRR 500.11"
+
+- id: RISK-VEN-02
+  title: "A terminated vendor's access is never removed and becomes a forgotten door into company systems"
+  description: >
+    Threat: anyone who discovers or still holds a vendor credential that should have been deactivated.
+    Vulnerability: without a maintained subprocessor/vendor list and a step to revoke access when a
+    contract ends, offboarding a vendor is easy to forget — there's no single checklist item covering it
+    the way there is for employees. Asset at risk: whatever systems or data that vendor could reach.
+    Impact: lower likelihood than the active-vendor breach scenario above (it requires the dormant
+    access to actually be found and used), but the access, if it exists, is completely unmonitored.
+  category: Vendors
+  inherent_likelihood: 2
+  inherent_impact: 3
+  mitigating_controls:
+    - control_id: VEN-03
+      weight: 0.4
+    - control_id: VEN-04
+      weight: 0.6
+  csf_function: Protect
+  course_link: "Week 4 - risk management (post-relationship risk); Week 5 - access control"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.SC-10; MITRE ATT&CK T1078, mitigation M1018"
