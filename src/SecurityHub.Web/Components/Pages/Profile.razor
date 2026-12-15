@@ -1,0 +1,134 @@
+@page "/profile"
+@attribute [Authorize]
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<PageTitle>Startup Profile - Fintech Security Readiness Hub</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">Startup Profile</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Tell us about your company so the assessment and compliance mapping can be tailored to it.
+</MudText>
+
+@if (_profile is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudForm @ref="_form">
+        <MudTextField @bind-Value="_profile.CompanyName" Label="Company name" Required="true"
+                       RequiredError="Company name is required." Class="mb-4" />
+
+        <MudSelect T="BusinessModel" Label="Business model(s)" MultiSelection="true"
+                   @bind-SelectedValues="_selectedBusinessModels" Class="mb-4">
+            @foreach (var model in Enum.GetValues<BusinessModel>())
+            {
+                <MudSelectItem T="BusinessModel" Value="model">@model</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudSwitch T="bool" @bind-Value="_profile.HandlesCardData"
+                   Label="Handles card data (PANs, card numbers)" Color="Color.Primary" Class="mb-4" />
+
+        <MudSelect T="CloudProvider" Label="Primary cloud provider" @bind-Value="_profile.CloudProvider" Class="mb-4">
+            @foreach (var provider in Enum.GetValues<CloudProvider>())
+            {
+                <MudSelectItem T="CloudProvider" Value="provider">@provider</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudSelect T="TeamSizeRange" Label="Team size" @bind-Value="_profile.TeamSize" Class="mb-4">
+            @foreach (var range in Enum.GetValues<TeamSizeRange>())
+            {
+                <MudSelectItem T="TeamSizeRange" Value="range">@FormatTeamSize(range)</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudSelect T="string" Label="States served" MultiSelection="true"
+                   @bind-SelectedValues="_selectedStates" Class="mb-4">
+            @foreach (var state in UsStates)
+            {
+                <MudSelectItem T="string" Value="state">@state</MudSelectItem>
+            }
+        </MudSelect>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save"
+                   StartIcon="@Icons.Material.Filled.Save">
+            Save and continue
+        </MudButton>
+    </MudForm>
+}
+
+@code {
+    private static readonly string[] UsStates =
+    [
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS",
+        "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY",
+        "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV",
+        "WI", "WY", "DC",
+    ];
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private MudForm _form = null!;
+    private CompanyProfile? _profile;
+    private bool _isNewProfile;
+    private IReadOnlyCollection<BusinessModel> _selectedBusinessModels = [];
+    private IReadOnlyCollection<string> _selectedStates = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new InvalidOperationException("No authenticated user id.");
+
+        _profile = await Db.CompanyProfiles.FirstOrDefaultAsync(p => p.OwnerUserId == userId);
+
+        if (_profile is null)
+        {
+            _isNewProfile = true;
+            _profile = new CompanyProfile { CompanyName = "", OwnerUserId = userId, CreatedUtc = DateTimeOffset.UtcNow };
+        }
+        else
+        {
+            _selectedBusinessModels = _profile.BusinessModels;
+            _selectedStates = _profile.StatesServed;
+        }
+    }
+
+    private async Task Save()
+    {
+        await _form.Validate();
+        if (!_form.IsValid)
+        {
+            return;
+        }
+
+        _profile!.BusinessModels = _selectedBusinessModels.ToList();
+        _profile.StatesServed = _selectedStates.ToList();
+
+        if (_isNewProfile)
+        {
+            Db.CompanyProfiles.Add(_profile);
+            _isNewProfile = false;
+        }
+
+        await Db.SaveChangesAsync();
+        Snackbar.Add("Profile saved.", Severity.Success);
+        Nav.NavigateTo("/assessment");
+    }
+
+    private static string FormatTeamSize(TeamSizeRange range) => range switch
+    {
+        TeamSizeRange.OneToFive => "1-5",
+        TeamSizeRange.SixToTwenty => "6-20",
+        TeamSizeRange.TwentyOneToFifty => "21-50",
+        TeamSizeRange.FiftyPlus => "50+",
+        _ => range.ToString(),
+    };
+}

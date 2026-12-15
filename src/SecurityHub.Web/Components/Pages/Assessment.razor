@@ -1,0 +1,139 @@
+@page "/assessment"
+@attribute [Authorize]
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+@inject ControlLibrary Library
+
+<PageTitle>Assessment - Fintech Security Readiness Hub</PageTitle>
+
+@if (!_loaded)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_profile is null)
+{
+    <MudAlert Severity="Severity.Warning">
+        Please complete your <MudLink Href="/profile">startup profile</MudLink> before starting the assessment.
+    </MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.h4" GutterBottom="true">Security Assessment</MudText>
+    <MudText Typo="Typo.body2" Class="mb-4">@_answeredCount of @_applicableControls.Count controls answered.</MudText>
+
+    <MudTabs Outlined="true" Rounded="true" ApplyEffectsToContainer="true">
+        @foreach (var categoryGroup in _controlsByCategory)
+        {
+            <MudTabPanel Text="@categoryGroup.Key.ToString()">
+                @foreach (var control in categoryGroup)
+                {
+                    var row = _rows[control.Id];
+                    <MudCard Class="mb-4" Outlined="true">
+                        <MudCardContent>
+                            <MudText Typo="Typo.subtitle1">@control.Title</MudText>
+                            <MudText Typo="Typo.body2" Class="mb-2">@control.Question</MudText>
+
+                            <MudExpansionPanels Elevation="0">
+                                <MudExpansionPanel Text="Why it matters">
+                                    <MudText Typo="Typo.body2">@control.WhyItMatters</MudText>
+                                </MudExpansionPanel>
+                            </MudExpansionPanels>
+
+                            <MudRadioGroup T="AssessmentAnswer" Value="row.Answer"
+                                           ValueChanged="@(value => OnAnswerChanged(control.Id, value))" Class="mt-2">
+                                <MudRadio T="AssessmentAnswer" Value="AssessmentAnswer.Yes" Color="Color.Success">Yes</MudRadio>
+                                <MudRadio T="AssessmentAnswer" Value="AssessmentAnswer.Partial" Color="Color.Warning">Partial</MudRadio>
+                                <MudRadio T="AssessmentAnswer" Value="AssessmentAnswer.No" Color="Color.Error">No</MudRadio>
+                                <MudRadio T="AssessmentAnswer" Value="AssessmentAnswer.NotApplicable" Color="Color.Default">N/A</MudRadio>
+                            </MudRadioGroup>
+
+                            <MudTextField T="string" Label="Notes (optional)" Lines="2" Value="@row.Notes"
+                                          ValueChanged="@(value => OnNotesChanged(control.Id, value))" Class="mt-2" />
+                        </MudCardContent>
+                    </MudCard>
+                }
+            </MudTabPanel>
+        }
+    </MudTabs>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loaded;
+    private CompanyProfile? _profile;
+    private List<Control> _applicableControls = [];
+    private List<IGrouping<ControlCategory, Control>> _controlsByCategory = [];
+    private Dictionary<string, AssessmentResponse> _responses = [];
+    private Dictionary<string, ControlRowState> _rows = [];
+
+    private int _answeredCount => _rows.Values.Count(r => r.Answer != AssessmentAnswer.Unanswered);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        _profile = await Db.CompanyProfiles.FirstOrDefaultAsync(p => p.OwnerUserId == userId);
+
+        if (_profile is not null)
+        {
+            _applicableControls = Library.Controls.Where(c => c.Applicability.AppliesTo(_profile)).ToList();
+            _controlsByCategory = _applicableControls
+                .GroupBy(c => c.Category)
+                .OrderBy(g => g.Key)
+                .ToList();
+
+            _responses = (await Db.AssessmentResponses
+                    .Where(r => r.CompanyProfileId == _profile.Id)
+                    .ToListAsync())
+                .ToDictionary(r => r.ControlId);
+
+            _rows = _applicableControls.ToDictionary(
+                c => c.Id,
+                c => _responses.TryGetValue(c.Id, out var response)
+                    ? new ControlRowState { Answer = response.Answer, Notes = response.Notes }
+                    : new ControlRowState());
+        }
+
+        _loaded = true;
+    }
+
+    private Task OnAnswerChanged(string controlId, AssessmentAnswer answer)
+    {
+        _rows[controlId].Answer = answer;
+        return SaveRowAsync(controlId);
+    }
+
+    private Task OnNotesChanged(string controlId, string? notes)
+    {
+        _rows[controlId].Notes = notes;
+        return SaveRowAsync(controlId);
+    }
+
+    private async Task SaveRowAsync(string controlId)
+    {
+        var row = _rows[controlId];
+
+        if (!_responses.TryGetValue(controlId, out var response))
+        {
+            response = new AssessmentResponse { CompanyProfileId = _profile!.Id, ControlId = controlId };
+            Db.AssessmentResponses.Add(response);
+            _responses[controlId] = response;
+        }
+
+        response.Answer = row.Answer;
+        response.Notes = row.Notes;
+        response.AnsweredUtc = DateTimeOffset.UtcNow;
+
+        await Db.SaveChangesAsync();
+    }
+
+    private sealed class ControlRowState
+    {
+        public AssessmentAnswer Answer { get; set; } = AssessmentAnswer.Unanswered;
+        public string? Notes { get; set; }
+    }
+}

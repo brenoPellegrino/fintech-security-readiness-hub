@@ -10,8 +10,12 @@
 
 <PageTitle>Confirm email</PageTitle>
 
-<h1>Confirm email</h1>
-<StatusMessage Message="@statusMessage" />
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8 mb-8">
+    <MudPaper Class="pa-8" Elevation="2">
+        <MudText Typo="Typo.h4" GutterBottom="true">Confirm email</MudText>
+        <StatusMessage Message="@statusMessage" />
+    </MudPaper>
+</MudContainer>
 
 @code {
     private string? statusMessage;

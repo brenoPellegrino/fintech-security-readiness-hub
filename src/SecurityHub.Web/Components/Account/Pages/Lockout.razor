@@ -1,8 +1,10 @@
-﻿@page "/Account/Lockout"
+@page "/Account/Lockout"
 
 <PageTitle>Locked out</PageTitle>
 
-<header>
-    <h1 class="text-danger">Locked out</h1>
-    <p class="text-danger" role="alert">This account has been locked out, please try again later.</p>
-</header>
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8 mb-8">
+    <MudAlert Severity="Severity.Error">
+        <MudText Typo="Typo.h5">Locked out</MudText>
+        <MudText Typo="Typo.body1" role="alert">This account has been locked out, please try again later.</MudText>
+    </MudAlert>
+</MudContainer>

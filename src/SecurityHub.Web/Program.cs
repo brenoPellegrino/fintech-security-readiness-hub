@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using SecurityHub.Web.Components;
 using SecurityHub.Web.Components.Account;
+using SecurityHub.Core.Controls;
 using SecurityHub.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,6 +41,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+
+builder.Services.AddSingleton(_ =>
+    ControlLibrary.LoadFromDirectory(Path.Combine(AppContext.BaseDirectory, "data", "controls")));
 
 var app = builder.Build();
 

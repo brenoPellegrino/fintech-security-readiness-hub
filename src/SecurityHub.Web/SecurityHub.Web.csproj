@@ -22,4 +22,9 @@
     <ProjectReference Include="..\SecurityHub.Data\SecurityHub.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Ships the control library (source of truth stays in data/controls/ at the repo root) next to the app so ControlLibrary.LoadFromDirectory works both in dev and when published. -->
+    <Content Include="..\..\data\controls\**\*.yaml" LinkBase="data\controls" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
