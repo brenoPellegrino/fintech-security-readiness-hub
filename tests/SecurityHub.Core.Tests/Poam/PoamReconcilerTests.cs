@@ -148,6 +148,10 @@ public class PoamReconcilerTests
         MitigatingControls = [new MitigatingControl("AC-01", 1.0)],
         CourseLink = "Week 4",
         Source = "test",
+        Stride = [],
+        AttackTechniques = [],
+        AttackMitigations = [],
+        ThreatActors = [],
     };
 
     private static Dictionary<string, Control> ControlsById() => new()

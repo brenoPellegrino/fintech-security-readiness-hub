@@ -1,0 +1,94 @@
+@page "/threat-library"
+@attribute [Authorize]
+@inject RiskLibrary RiskLibrary
+
+<PageTitle>Threat Library - Fintech Security Readiness Hub</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">Threat Library</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Every risk in the register, classified by <MudLink Href="https://owasp.org/www-community/Threat_Modeling_Process" Target="_blank">STRIDE</MudLink>
+    and mapped to verified <MudLink Href="https://attack.mitre.org/" Target="_blank">MITRE ATT&amp;CK</MudLink> techniques
+    and mitigations. See <code>docs/threat-library-design.md</code> for the schema and
+    <code>docs/threat-models/</code> for full Mermaid-diagram threat models of this Hub's own login/MFA
+    and payment-processing flows.
+</MudText>
+
+<MudExpansionPanels>
+    @foreach (var risk in RiskLibrary.Risks.OrderBy(r => r.Category).ThenBy(r => r.Id))
+    {
+        <MudExpansionPanel>
+            <TitleContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudText>@risk.Id &mdash; @risk.Title</MudText>
+                    <MudChip T="string" Size="Size.Small" Color="Color.Default">@risk.Category</MudChip>
+                    @foreach (var s in risk.Stride)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Secondary">@FormatStride(s)</MudChip>
+                    }
+                </MudStack>
+            </TitleContent>
+            <ChildContent>
+                <MudText Typo="Typo.body2" Class="mb-3">@risk.Description</MudText>
+
+                <MudText Typo="Typo.subtitle2">Threat actors</MudText>
+                <MudList T="string" Dense="true" Class="mb-3">
+                    @foreach (var actor in risk.ThreatActors)
+                    {
+                        <MudListItem T="string">@actor</MudListItem>
+                    }
+                </MudList>
+
+                @if (risk.AttackTechniques.Count > 0)
+                {
+                    <MudText Typo="Typo.subtitle2">MITRE ATT&amp;CK techniques</MudText>
+                    <MudSimpleTable Dense="true" Class="mb-3">
+                        <thead>
+                            <tr>
+                                <th>Tactic</th>
+                                <th>Technique</th>
+                                <th>Subtechnique</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in risk.AttackTechniques)
+                            {
+                                <tr>
+                                    <td>@t.TacticId &mdash; @t.TacticName</td>
+                                    <td>@t.TechniqueId &mdash; @t.TechniqueName</td>
+                                    <td>@(t.SubtechniqueId is null ? "—" : $"{t.SubtechniqueId} — {t.SubtechniqueName}")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+
+                    <MudText Typo="Typo.subtitle2">ATT&amp;CK mitigations</MudText>
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1" Class="mb-3">
+                        @foreach (var m in risk.AttackMitigations)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Info">@m.MitigationId &mdash; @m.MitigationName</MudChip>
+                        }
+                    </MudStack>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Class="mb-3" Dense="true">
+                        No ATT&amp;CK technique mapped &mdash; this is a governance/process gap, not an adversary
+                        technique (see this risk's <code>source</code> note in <code>data/risks/</code>).
+                    </MudAlert>
+                }
+
+                <MudText Typo="Typo.caption">@risk.Source</MudText>
+            </ChildContent>
+        </MudExpansionPanel>
+    }
+</MudExpansionPanels>
+
+@code {
+    private static string FormatStride(StrideCategory s) => s switch
+    {
+        StrideCategory.InformationDisclosure => "Information Disclosure",
+        StrideCategory.DenialOfService => "Denial of Service",
+        StrideCategory.ElevationOfPrivilege => "Elevation of Privilege",
+        _ => s.ToString(),
+    };
+}

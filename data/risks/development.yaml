@@ -19,7 +19,25 @@
       weight: 1.0
   csf_function: Protect
   course_link: "Week 5 - security operations, secure configuration"
-  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1552 Unsecured Credentials, mitigation M1047 Audit"
+  stride:
+    - InformationDisclosure
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0006
+      tactic_name: Credential Access
+      technique_id: T1552
+      technique_name: Unsecured Credentials
+      subtechnique_id: T1552.001
+      subtechnique_name: Credentials In Files
+  attack_mitigations:
+    - mitigation_id: M1047
+      mitigation_name: Audit
+    - mitigation_id: M1041
+      mitigation_name: Encrypt Sensitive Information
+  threat_actors:
+    - "Opportunistic attacker (automated bots continuously scanning public and private GitHub repos for exposed secrets, often within minutes of a bad commit)"
+    - "Organized crime (uses a found secret as a direct path to cloud account takeover and resource hijacking)"
+  source: "NIST IR 8286 (2020/Rev.1 2025)"
 
 - id: RISK-DEV-02
   title: "A known vulnerability in a third-party library or an unreviewed code change reaches production"
@@ -43,4 +61,22 @@
       weight: 0.2
   csf_function: Protect
   course_link: "Week 5 - CVE and dependency management"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 ID.RA-01; MITRE ATT&CK T1195 Supply Chain Compromise, mitigation M1016 / M1013"
+  stride:
+    - Tampering
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1195
+      technique_name: Supply Chain Compromise
+      subtechnique_id: T1195.001
+      subtechnique_name: Compromise Software Dependencies and Development Tools
+  attack_mitigations:
+    - mitigation_id: M1016
+      mitigation_name: Vulnerability Scanning
+    - mitigation_id: M1013
+      mitigation_name: Application Developer Guidance
+  threat_actors:
+    - "Organized crime / APT (supply-chain compromise of a widely used npm/NuGet package, e.g. this project's own MudBlazor/EF Core dependency surface)"
+    - "Opportunistic attacker (mass-exploits a publicly disclosed CVE in a popular library before companies patch)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 ID.RA-01"

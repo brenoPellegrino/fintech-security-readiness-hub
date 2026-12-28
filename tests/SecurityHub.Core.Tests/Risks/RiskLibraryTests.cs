@@ -57,6 +57,42 @@ public class RiskLibraryTests
         }
     }
 
+    [Fact]
+    public void LoadFromDirectory_EveryRiskHasAtLeastOneStrideCategory()
+    {
+        var library = LoadRealRiskLibrary();
+
+        Assert.All(library.Risks, r => Assert.NotEmpty(r.Stride));
+    }
+
+    [Fact]
+    public void LoadFromDirectory_EveryMappedAttackTechniqueHasIdsAndNames()
+    {
+        // Not every risk maps to an ATT&CK technique: a few (e.g., RISK-GOV-01/02, RISK-RES-03) are
+        // governance/process gaps rather than adversary techniques, and intentionally ship with an
+        // empty attack_techniques list (see each entry's source note). Risks that DO map to one or more
+        // techniques must have well-formed ids/names on every technique.
+        var library = LoadRealRiskLibrary();
+
+        foreach (var risk in library.Risks)
+        {
+            Assert.All(risk.AttackTechniques, t =>
+            {
+                Assert.False(string.IsNullOrWhiteSpace(t.TacticId));
+                Assert.False(string.IsNullOrWhiteSpace(t.TechniqueId));
+                Assert.False(string.IsNullOrWhiteSpace(t.TechniqueName));
+            });
+        }
+    }
+
+    [Fact]
+    public void LoadFromDirectory_EveryRiskHasAtLeastOneThreatActor()
+    {
+        var library = LoadRealRiskLibrary();
+
+        Assert.All(library.Risks, r => Assert.NotEmpty(r.ThreatActors));
+    }
+
     private static RiskLibrary LoadRealRiskLibrary() =>
         RiskLibrary.LoadFromDirectory(Path.Combine(FindRepoRoot(), "data", "risks"));
 

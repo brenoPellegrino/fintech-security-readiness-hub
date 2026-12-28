@@ -27,5 +27,17 @@ public sealed record Risk
 
     public required string Source { get; init; }
 
+    /// <summary>STRIDE categories this risk represents. See docs/threat-library-design.md.</summary>
+    public required IReadOnlyList<StrideCategory> Stride { get; init; }
+
+    /// <summary>MITRE ATT&amp;CK Enterprise techniques this risk maps to, verified per docs/threat-library-design.md.</summary>
+    public required IReadOnlyList<AttackTechnique> AttackTechniques { get; init; }
+
+    /// <summary>MITRE ATT&amp;CK Enterprise mitigations for <see cref="AttackTechniques"/>.</summary>
+    public required IReadOnlyList<AttackMitigation> AttackMitigations { get; init; }
+
+    /// <summary>Realistic threat actor types for this specific risk (not generic across the library).</summary>
+    public required IReadOnlyList<string> ThreatActors { get; init; }
+
     public int InherentExposure => InherentLikelihood * InherentImpact;
 }

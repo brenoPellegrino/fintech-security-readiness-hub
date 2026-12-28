@@ -67,6 +67,10 @@ public class PoamSuggestionServiceTests
             MitigatingControls = [new MitigatingControl("LOW-01", 0.3), new MitigatingControl("HIGH-01", 0.7)],
             CourseLink = "Week 4",
             Source = "test",
+            Stride = [],
+            AttackTechniques = [],
+            AttackMitigations = [],
+            ThreatActors = [],
         };
         var score = new RiskScore
         {
@@ -97,6 +101,10 @@ public class PoamSuggestionServiceTests
             MitigatingControls = unmitigated.Select(id => new MitigatingControl(id, 1.0 / Math.Max(1, unmitigated.Count))).ToList(),
             CourseLink = "Week 4",
             Source = "test",
+            Stride = [],
+            AttackTechniques = [],
+            AttackMitigations = [],
+            ThreatActors = [],
         };
 
         return new RiskScore

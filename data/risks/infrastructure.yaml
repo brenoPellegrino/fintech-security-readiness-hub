@@ -21,7 +21,23 @@
       weight: 0.4
   csf_function: Protect
   course_link: "Week 5 - security operations, baselines and hardening"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-01; MITRE ATT&CK T1190 Exploit Public-Facing Application, mitigation M1047 Audit"
+  stride:
+    - Tampering
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1190
+      technique_name: Exploit Public-Facing Application
+  attack_mitigations:
+    - mitigation_id: M1016
+      mitigation_name: Vulnerability Scanning
+    - mitigation_id: M1030
+      mitigation_name: Network Segmentation
+  threat_actors:
+    - "Opportunistic attacker (internet-wide automated scanners probing for default credentials and open ports within minutes of a resource going live)"
+    - "Organized crime (uses the initial foothold from a misconfigured resource to pivot toward customer financial data)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-01"
 
 - id: RISK-INF-02
   title: "A breach in a lower environment (dev/staging) reaches production"
@@ -40,7 +56,25 @@
       weight: 1.0
   csf_function: Protect
   course_link: "Week 5 - security operations, network security controls"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-01; MITRE ATT&CK T1021 Remote Services, mitigation M1030 Network Segmentation"
+  stride:
+    - ElevationOfPrivilege
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0008
+      tactic_name: Lateral Movement
+      technique_id: T1021
+      technique_name: Remote Services
+      subtechnique_id: T1021.004
+      subtechnique_name: SSH
+  attack_mitigations:
+    - mitigation_id: M1035
+      mitigation_name: Limit Access to Resource Over Network
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Opportunistic attacker (compromises an under-protected dev/staging box, then discovers it has a direct path to production)"
+    - "Organized crime (deliberately targets lower environments as the known-weaker link into a fintech's production data)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-01. Note: M1030 Network Segmentation (the control this risk's own INF-02 control maps to) is not listed by MITRE as a mitigation for T1021 itself, even though segmentation is the standard architectural defense for this scenario — flagged so the mismatch between the control's purpose and ATT&CK's own mitigation list is visible rather than silently assumed."
 
 - id: RISK-INF-03
   title: "An incident goes undetected for weeks because nothing is logged or monitored"
@@ -59,4 +93,19 @@
       weight: 1.0
   csf_function: Detect
   course_link: "Week 5 - security operations, logging and monitoring"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-04; MITRE ATT&CK T1562 Impair Defenses, mitigation M1047"
+  stride:
+    - Repudiation
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0112
+      tactic_name: Defense Impairment
+      technique_id: T1685
+      technique_name: Disable or Modify Tools
+  attack_mitigations:
+    - mitigation_id: M1047
+      mitigation_name: Audit
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Organized crime / APT (any attacker who already has a foothold benefits directly from the absence of logging — this risk compounds every other risk in the register rather than being a distinct initial-access vector)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.PS-04. Note: the technique formerly cited as T1562 'Impair Defenses' (Defense Evasion) was reorganized by MITRE in 2026 — attack.mitre.org/techniques/T1562/ now redirects to T1685 'Disable or Modify Tools' under the new Defense Impairment tactic (TA0112), created when ATT&CK v19 (April 2026) split the old Defense Evasion tactic into Stealth (TA0005) and Defense Impairment (TA0112); verified against the live site 2026-12-28."

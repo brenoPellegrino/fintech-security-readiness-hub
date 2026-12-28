@@ -22,7 +22,20 @@
       weight: 0.5
   csf_function: Recover
   course_link: "Week 4 - BCP/DRP, NIST IR 8286"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.RM; CISSP Ch. 3 (BCP)"
+  stride:
+    - DenialOfService
+  attack_techniques:
+    - tactic_id: TA0040
+      tactic_name: Impact
+      technique_id: T1498
+      technique_name: Network Denial of Service
+  attack_mitigations:
+    - mitigation_id: M1037
+      mitigation_name: Filter Network Traffic
+  threat_actors:
+    - "Organized crime (ransomware or extortion-driven outage)"
+    - "Non-adversarial disruption (cloud region outage, natural disaster, key-vendor failure — included here because NIST IR 8286/BCP risk is broader than a single ATT&CK-modeled adversary technique; flagged as the one entry in this register where the primary threat may not be an attacker at all)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.RM; CISSP Ch. 3 (BCP). Note: T1498 covers only the adversarial (DDoS/extortion) slice of this risk's threat space; the non-adversarial disruption scenarios (natural disaster, cloud region outage, vendor failure) that this risk's inherent rating is mostly built around have no corresponding ATT&CK technique, since ATT&CK models adversary behavior, not infrastructure/business continuity events in general."
 
 - id: RISK-RES-02
   title: "Systems go down and recovery takes longer than the business can tolerate, or loses more data than acceptable"
@@ -44,7 +57,21 @@
       weight: 0.4
   csf_function: Recover
   course_link: "Week 4 - BCP/DRP, NIST IR 8286"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-03, RC.RP-01; MITRE ATT&CK T1486, mitigation M1053"
+  stride:
+    - DenialOfService
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0040
+      tactic_name: Impact
+      technique_id: T1486
+      technique_name: Data Encrypted for Impact
+  attack_mitigations:
+    - mitigation_id: M1053
+      mitigation_name: Data Backup
+  threat_actors:
+    - "Organized crime (ransomware operator — the canonical scenario this risk's RTO/RPO framing is built to withstand)"
+    - "Negligent insider (accidental deletion of a critical system with no proven-restorable backup turns a mistake into the same outcome as an attack)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.IR-03, RC.RP-01"
 
 - id: RISK-RES-03
   title: "A real incident reveals the written plans don't actually work in practice"
@@ -64,4 +91,10 @@
       weight: 1.0
   csf_function: Respond
   course_link: "Week 4 - BCP/DRP, incident response"
+  stride:
+    - Repudiation
+  attack_techniques: []
+  attack_mitigations: []
+  threat_actors:
+    - "Any threat actor already present in this register (this risk is about plan quality, not a distinct adversary technique — an untested IR/BCP/DRP plan amplifies the impact of whichever other risk in this register materializes first, rather than being its own exploitable vector, which is why no ATT&CK technique is mapped)"
   source: "NIST IR 8286 (2020/Rev.1 2025); CISSP Ch. 3 (BCP testing)"

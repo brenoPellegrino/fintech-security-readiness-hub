@@ -21,7 +21,29 @@
       weight: 0.3
   csf_function: Protect
   course_link: "Week 2 - personnel security, risk management"
-  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1566 Phishing, mitigation M1017 User Training"
+  stride:
+    - Spoofing
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1566
+      technique_name: Phishing
+      subtechnique_id: T1566.002
+      subtechnique_name: Spearphishing Link
+    - tactic_id: TA0040
+      tactic_name: Impact
+      technique_id: T1657
+      technique_name: Financial Theft
+  attack_mitigations:
+    - mitigation_id: M1017
+      mitigation_name: User Training
+    - mitigation_id: M1049
+      mitigation_name: Antivirus/Antimalware
+  threat_actors:
+    - "Fraud ring (business email compromise / fake-executive wire-transfer requests, increasingly deepfake-voice assisted per Arup 2024-style incidents)"
+    - "Organized crime (mass phishing campaigns harvesting credentials to resell or use directly for account takeover)"
+  source: "NIST IR 8286 (2020/Rev.1 2025)"
 
 - id: RISK-PPL-02
   title: "Former employee or contractor keeps access after leaving"
@@ -42,4 +64,20 @@
       weight: 0.3
   csf_function: Protect
   course_link: "Week 2 - personnel security (offboarding); Week 5 - least privilege"
-  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1078 Valid Accounts, mitigation M1018 User Account Management"
+  stride:
+    - Spoofing
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1078
+      technique_name: Valid Accounts
+      subtechnique_id: T1078.004
+      subtechnique_name: Cloud Accounts
+  attack_mitigations:
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Malicious insider / disgruntled former employee (retains and knowingly uses access after being terminated on bad terms)"
+    - "Opportunistic attacker (stumbles onto a dormant, still-active credential of a departed contractor, e.g. via a leaked list or forgotten shared account)"
+  source: "NIST IR 8286 (2020/Rev.1 2025)"

@@ -18,7 +18,29 @@
       weight: 1.0
   csf_function: Protect
   course_link: "Week 5 - security operations, least privilege, access control"
-  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1110 Brute Force / T1078 Valid Accounts, mitigation M1032 Multi-factor Authentication"
+  stride:
+    - Spoofing
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0006
+      tactic_name: Credential Access
+      technique_id: T1110
+      technique_name: Brute Force
+      subtechnique_id: T1110.004
+      subtechnique_name: Credential Stuffing
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1078
+      technique_name: Valid Accounts
+  attack_mitigations:
+    - mitigation_id: M1032
+      mitigation_name: Multi-factor Authentication
+    - mitigation_id: M1027
+      mitigation_name: Password Policies
+  threat_actors:
+    - "Organized crime (credential-stuffing operations using leaked-password lists for account takeover and payment fraud)"
+    - "Opportunistic attacker (automated bots probing any internet-facing login with no second factor)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 8.4.2; GLBA 16 CFR 314.4(c)(5); NYDFS 23 NYCRR 500.12"
 
 - id: RISK-AC-02
   title: "Over-broad or shared admin access turns one compromised login into full system access"
@@ -41,7 +63,25 @@
       weight: 0.4
   csf_function: Protect
   course_link: "Week 5 - least privilege, security operations"
-  source: "NIST IR 8286 (2020/Rev.1 2025); MITRE ATT&CK T1078 Valid Accounts, mitigation M1026 Privileged Account Management"
+  stride:
+    - ElevationOfPrivilege
+    - Repudiation
+  attack_techniques:
+    - tactic_id: TA0004
+      tactic_name: Privilege Escalation
+      technique_id: T1078
+      technique_name: Valid Accounts
+      subtechnique_id: T1078.004
+      subtechnique_name: Cloud Accounts
+  attack_mitigations:
+    - mitigation_id: M1026
+      mitigation_name: Privileged Account Management
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Malicious insider (abuses shared admin login that cannot be traced to one individual)"
+    - "Organized crime (buys/uses one compromised credential to pivot into the broadest possible blast radius)"
+  source: "NIST IR 8286 (2020/Rev.1 2025)"
 
 - id: RISK-AC-03
   title: "Unattended, still-logged-in session is used by someone else"
@@ -60,4 +100,19 @@
       weight: 1.0
   csf_function: Protect
   course_link: "Week 5 - access control"
+  stride:
+    - Spoofing
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1078
+      technique_name: Valid Accounts
+      subtechnique_id: TODO-verify
+      subtechnique_name: "TODO-verify — ATT&CK Enterprise has no dedicated technique for abuse of an unattended, already-authenticated local session; T1078 Valid Accounts is the closest documented fit (attacker acts as the valid account holder without needing credentials) but is an imperfect mapping and should be revisited if MITRE adds a more specific technique."
+  attack_mitigations:
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Opportunistic attacker (physical/network proximity — office visitor, shared Wi-Fi, 'shoulder surfing')"
+    - "Malicious insider (coworker misusing a colleague's unattended, still-authenticated session)"
   source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 8.2.8 (idle session timeout)"

@@ -28,7 +28,14 @@
       weight: 1.0
   csf_function: Govern
   course_link: "Week 1 - ISMS, governance; Week 4 - NIST IR 8286 risk register"
-  source: "NIST IR 8286 (2020/Rev.1 2025), Integrating Cybersecurity and ERM — risk register ownership field; FTC 16 CFR 314.4(a) Qualified Individual requirement"
+  stride:
+    - Repudiation
+  attack_techniques: []
+  attack_mitigations: []
+  threat_actors:
+    - "Regulator/auditor (finding of non-compliance, not a cyberattack in the ATT&CK sense — this risk is a governance gap, not an adversary technique, which is why no ATT&CK technique is mapped here)"
+    - "Negligent insider (ad hoc security decisions made without accountability compound every other risk in this register)"
+  source: "NIST IR 8286 (2020/Rev.1 2025), Integrating Cybersecurity and ERM — risk register ownership field; FTC 16 CFR 314.4(a) Qualified Individual requirement. Note: MITRE ATT&CK models adversary technique, not the absence of governance accountability, so no attack_techniques are mapped for this risk — it is a prerequisite that makes every other risk in this register harder to manage, not itself an exploitable technique."
 
 - id: RISK-GOV-02
   title: "No risk register — risks are discussed but never tracked or prioritized"
@@ -47,7 +54,13 @@
       weight: 1.0
   csf_function: Govern
   course_link: "Week 4 - BCP/DRP, NIST IR 8286A risk register, exposure = likelihood x impact"
-  source: "NIST IR 8286 (2020), Section 2 — Cybersecurity Risk Register (CSRR) as the core artifact of the risk management process"
+  stride:
+    - Repudiation
+  attack_techniques: []
+  attack_mitigations: []
+  threat_actors:
+    - "Negligent insider / leadership (resource and attention allocation decisions made by gut feel instead of a scored register, so the highest-exposure risk is not necessarily the one that gets fixed first)"
+  source: "NIST IR 8286 (2020), Section 2 — Cybersecurity Risk Register (CSRR) as the core artifact of the risk management process. Note: no ATT&CK technique mapped — this risk is the absence of a management process, not an adversary technique."
 
 - id: RISK-GOV-03
   title: "No incident response or breach notification plan — chaos in the first hour of a real incident"
@@ -69,4 +82,18 @@
       weight: 0.4
   csf_function: Respond
   course_link: "Week 4 - BCP/DRP, incident response; Week 6 - laws & compliance (breach notification deadlines)"
+  stride:
+    - Repudiation
+    - DenialOfService
+  attack_techniques:
+    - tactic_id: TA0040
+      tactic_name: Impact
+      technique_id: T1486
+      technique_name: Data Encrypted for Impact
+  attack_mitigations:
+    - mitigation_id: M1053
+      mitigation_name: Data Backup
+  threat_actors:
+    - "Organized crime (ransomware operator — the scenario this risk's impact rating is built around: a slow, improvised response multiplies both ransom pressure and regulatory exposure)"
+    - "Any threat actor already present in this register (this risk amplifies every other risk's impact once it materializes, rather than being its own distinct initial-access vector)"
   source: "NIST IR 8286 (2020/Rev.1 2025); FTC 16 CFR 314.4(h) and 314.5; 23 NYCRR 500.16-500.17"

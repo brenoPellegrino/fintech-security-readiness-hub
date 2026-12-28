@@ -113,6 +113,10 @@ public class RiskScoringServiceTests
         MitigatingControls = [new MitigatingControl(controlId, weight)],
         CourseLink = "Week 4",
         Source = "test",
+        Stride = [],
+        AttackTechniques = [],
+        AttackMitigations = [],
+        ThreatActors = [],
     };
 
     private static Risk TwoControlRisk(
@@ -129,5 +133,9 @@ public class RiskScoringServiceTests
         MitigatingControls = [new MitigatingControl(controlId1, weight1), new MitigatingControl(controlId2, weight2)],
         CourseLink = "Week 4",
         Source = "test",
+        Stride = [],
+        AttackTechniques = [],
+        AttackMitigations = [],
+        ThreatActors = [],
     };
 }

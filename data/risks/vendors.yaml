@@ -24,6 +24,24 @@
       weight: 0.2
   csf_function: Identify
   course_link: "Week 4 - risk management; Week 6 - vendor/contract law"
+  stride:
+    - InformationDisclosure
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1195
+      technique_name: Supply Chain Compromise
+      subtechnique_id: T1195.002
+      subtechnique_name: Compromise Software Supply Chain
+  attack_mitigations:
+    - mitigation_id: M1016
+      mitigation_name: Vulnerability Scanning
+    - mitigation_id: M1013
+      mitigation_name: Application Developer Guidance
+  threat_actors:
+    - "Organized crime / APT (deliberately targets a smaller, higher-leverage vendor, e.g. a BaaS or processor, as an easier path into many downstream fintechs at once — the C&M Software/PIX 2025 pattern)"
+    - "Malicious insider at the vendor (e.g. a vendor employee selling credentials or data, same pattern as the C&M Software/PIX 2025 incident)"
   source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.SC-07; 23 NYCRR 500.11"
 
 - id: RISK-VEN-02
@@ -45,4 +63,20 @@
       weight: 0.6
   csf_function: Protect
   course_link: "Week 4 - risk management (post-relationship risk); Week 5 - access control"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.SC-10; MITRE ATT&CK T1078, mitigation M1018"
+  stride:
+    - Spoofing
+    - ElevationOfPrivilege
+  attack_techniques:
+    - tactic_id: TA0001
+      tactic_name: Initial Access
+      technique_id: T1078
+      technique_name: Valid Accounts
+      subtechnique_id: T1078.002
+      subtechnique_name: Domain Accounts
+  attack_mitigations:
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Opportunistic attacker (discovers a forgotten, still-active vendor credential — e.g. via a leaked-credential dump — with no one monitoring it)"
+    - "Malicious insider at the former vendor (a contractor or vendor employee who retains access after the relationship ends)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 GV.SC-10"

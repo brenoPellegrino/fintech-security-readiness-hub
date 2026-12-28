@@ -19,6 +19,19 @@
       weight: 1.0
   csf_function: Identify
   course_link: "Week 6 - asset security, data classification"
+  stride:
+    - InformationDisclosure
+  attack_techniques:
+    - tactic_id: TA0007
+      tactic_name: Discovery
+      technique_id: T1619
+      technique_name: Cloud Storage Object Discovery
+  attack_mitigations:
+    - mitigation_id: M1018
+      mitigation_name: User Account Management
+  threat_actors:
+    - "Opportunistic attacker (automated scanner that finds and reads unclassified, unprotected data stores because no one flagged them as sensitive)"
+    - "Negligent insider (employee or contractor mishandles data because no classification label told them it was sensitive)"
   source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 ID.AM-05"
 
 - id: RISK-DAT-02
@@ -40,7 +53,22 @@
       weight: 0.4
   csf_function: Protect
   course_link: "Week 6 - asset security, data protection"
-  source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 3.5.1; MITRE ATT&CK T1530 Data from Cloud Storage, mitigation M1041 Encrypt Sensitive Information"
+  stride:
+    - InformationDisclosure
+  attack_techniques:
+    - tactic_id: TA0009
+      tactic_name: Collection
+      technique_id: T1530
+      technique_name: Data from Cloud Storage
+  attack_mitigations:
+    - mitigation_id: M1041
+      mitigation_name: Encrypt Sensitive Information
+    - mitigation_id: M1022
+      mitigation_name: Restrict File and Directory Permissions
+  threat_actors:
+    - "Organized crime (monetizes stolen financial/PII records on dark-web markets)"
+    - "Opportunistic attacker (automated scanners that find misconfigured public storage buckets within minutes of exposure)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); PCI DSS 4.0.1 Req. 3.5.1"
 
 - id: RISK-DAT-03
   title: "Data intercepted while traveling between systems, users, or vendors"
@@ -59,4 +87,20 @@
       weight: 1.0
   csf_function: Protect
   course_link: "Week 6 - asset security, data protection"
-  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.DS-02; MITRE ATT&CK T1557 Adversary-in-the-Middle, mitigation M1041"
+  stride:
+    - InformationDisclosure
+    - Tampering
+  attack_techniques:
+    - tactic_id: TA0006
+      tactic_name: Credential Access
+      technique_id: T1557
+      technique_name: Adversary-in-the-Middle
+  attack_mitigations:
+    - mitigation_id: M1041
+      mitigation_name: Encrypt Sensitive Information
+    - mitigation_id: M1030
+      mitigation_name: Network Segmentation
+  threat_actors:
+    - "Opportunistic attacker (passive sniffing on public/unsecured Wi-Fi or a compromised router)"
+    - "Organized crime (targeted AiTM against a specific vendor/API integration to intercept payment or account data in transit)"
+  source: "NIST IR 8286 (2020/Rev.1 2025); NIST CSF 2.0 PR.DS-02"
