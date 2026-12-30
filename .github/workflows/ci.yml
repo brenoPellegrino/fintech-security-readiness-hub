@@ -1,0 +1,57 @@
+name: CI
+
+# Closes the gap flagged as the top-priority finding in docs/threat-models/hub-infrastructure.md
+# (row 4): no automated build/test/dependency-scan gate existed before a change could be merged.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore SecurityHub.sln
+
+      - name: Build
+        run: dotnet build SecurityHub.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test SecurityHub.sln --configuration Release --no-build --verbosity normal
+
+      - name: Scan for vulnerable NuGet packages
+        # Non-blocking by design: dotnet's own exit code doesn't reflect findings, so this step
+        # greps the output itself. It is deliberately a warning, not a hard failure, because some
+        # current findings (ASP.NET Core Identity packages on .NET 10) have no patched version
+        # available yet upstream - failing the whole pipeline on an unfixable finding trains
+        # everyone to ignore red CI. See docs/security-decisions.md entry on this decision.
+        # A newly introduced vulnerable package (the original YamlDotNet CVE this gate is modeled
+        # on) still shows up clearly in the job log and summary for a human to act on.
+        run: |
+          set +e
+          dotnet list SecurityHub.sln package --vulnerable --include-transitive | tee vulnerable-packages.txt
+          if grep -qi "has the following vulnerable packages" vulnerable-packages.txt; then
+            echo "::warning::Vulnerable NuGet packages found - see job summary for details."
+            {
+              echo "## ⚠️ Vulnerable NuGet packages found"
+              echo '```'
+              cat vulnerable-packages.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No vulnerable packages found."
+          fi

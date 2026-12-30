@@ -182,13 +182,20 @@ not the user-facing risk register, consistent with how `login-mfa.md` section 3 
 hub-specific gaps):
 
 1. **Row 4 (no CI-based dependency/secret scanning), exposure 15 — the top-priority finding in this
-   document.** Confirmed by direct inspection: no `.github/workflows/` directory exists in this
-   repository, despite both `CLAUDE.md` and `docs/PROJECT_BRIEF.md` describing this pipeline as part of
-   the intended architecture. This is rated above row 2's concrete CVE finding because it is the
-   *structural reason that finding wasn't caught automatically* — fixing row 4 would have caught row 2
-   as a side effect. **Recommended next step:** add a minimal GitHub Actions workflow (build, test,
-   `dotnet list package --vulnerable --include-transitive`, secret scanning) before the next feature
-   phase, and enable Dependabot.
+   document. REMEDIATED 2026-12-30** (`docs/security-decisions.md` entries 5-6): added
+   `.github/workflows/ci.yml` (build + `dotnet test` on every PR/push to `main`, plus a
+   `dotnet list package --vulnerable --include-transitive` scan surfaced as a job-summary warning) and
+   `.github/dependabot.yml` (weekly NuGet + GitHub Actions update PRs — the exact mechanism that would
+   have opened a PR for the YamlDotNet 18.1.1 → 18.1.2 fix in row 2 automatically). Both are free for
+   this public repository, consistent with the project's no-hosting-spend constraint. The vulnerability
+   scan is intentionally non-blocking rather than hard-failing (see security-decisions.md entry 6):
+   several current findings are in not-yet-patched Microsoft/.NET 10 framework packages with no fix
+   available, and failing CI on an unfixable finding trains everyone to ignore red CI. Confirmed via the
+   GitHub API (`repos/.../security_and_analysis`): secret scanning and push protection were already
+   enabled by default for this public repo; Dependabot vulnerability alerts and automated security
+   fixes were explicitly enabled on 2026-12-30 (both were off by default and required an opt-in API
+   call). All four protections — CI build/test gate, Dependabot version-update PRs, Dependabot security
+   fixes, and secret scanning/push protection — are now active at zero cost.
 2. **Row 2 (YamlDotNet 18.1.1 / CVE-2026-142212), exposure 9 — confirmed, current, and trivially
    fixable.** Verified live against the GitHub Security Advisory (GHSA-r5w3-c3gf-w53h): CVSS 8.7/High,
    uncontrolled recursion via `GetHashCode()` on a self-aliasing anchored YAML mapping key, causing an
