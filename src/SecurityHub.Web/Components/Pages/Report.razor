@@ -1,0 +1,111 @@
+@page "/report"
+@attribute [Authorize]
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using SecurityHub.Core.Compliance
+@inject ApplicationDbContext Db
+@inject ControlLibrary ControlLibrary
+
+<PageTitle>Report - Fintech Security Readiness Hub</PageTitle>
+
+@if (!_loaded)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_profile is null)
+{
+    <MudAlert Severity="Severity.Warning">
+        Please complete your <MudLink Href="/profile">startup profile</MudLink> and
+        <MudLink Href="/assessment">assessment</MudLink> before generating a report.
+    </MudAlert>
+}
+else
+{
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudText Typo="Typo.h4">Report</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/report/pdf"
+                   StartIcon="@Icons.Material.Filled.Download">
+            Download PDF report
+        </MudButton>
+    </MudStack>
+
+    <MudText Typo="Typo.body2" Class="mb-4">
+        @_answeredCount of @_applicableControlCount applicable controls answered. The PDF report bundles
+        this compliance coverage view with the full risk register and open POA&amp;M items.
+    </MudText>
+
+    <MudText Typo="Typo.h5" GutterBottom="true">Compliance Coverage</MudText>
+    <MudGrid>
+        @foreach (var summary in _coverage)
+        {
+            <MudItem xs="12" md="6">
+                <MudCard Outlined="true">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle1">@FormatFramework(summary.Framework)</MudText>
+                        <MudProgressLinear Value="@summary.CoveragePercent" Color="@CoverageColor(summary.CoveragePercent)"
+                                           Class="my-2" Size="Size.Large" />
+                        <MudText Typo="Typo.caption">
+                            @summary.CoveragePercent.ToString("0")% &mdash; @summary.CoveredCount covered,
+                            @summary.PartialCount partial, @summary.GapCount gaps
+                            @(summary.NotApplicableCount > 0 ? $"({summary.NotApplicableCount} not applicable)" : "")
+                        </MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loaded;
+    private CompanyProfile? _profile;
+    private int _applicableControlCount;
+    private int _answeredCount;
+    private List<FrameworkCoverageSummary> _coverage = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState!;
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        _profile = await Db.CompanyProfiles.FirstOrDefaultAsync(p => p.OwnerUserId == userId);
+
+        if (_profile is not null)
+        {
+            var answers = (await Db.AssessmentResponses
+                    .Where(r => r.CompanyProfileId == _profile.Id)
+                    .ToListAsync())
+                .ToDictionary(r => r.ControlId, r => r.Answer);
+
+            var applicableControls = ControlLibrary.Controls.Where(c => c.Applicability.AppliesTo(_profile)).ToList();
+            _applicableControlCount = applicableControls.Count;
+            _answeredCount = applicableControls.Count(c =>
+                answers.TryGetValue(c.Id, out var answer) && answer != AssessmentAnswer.Unanswered);
+
+            _coverage = ComplianceCoverageService.Compute(applicableControls, _profile, answers).ToList();
+        }
+
+        _loaded = true;
+    }
+
+    private static Color CoverageColor(double percent) => percent switch
+    {
+        >= 80 => Color.Success,
+        >= 50 => Color.Warning,
+        _ => Color.Error,
+    };
+
+    private static string FormatFramework(ComplianceFramework framework) => framework switch
+    {
+        ComplianceFramework.PciDss401 => "PCI DSS 4.0.1",
+        ComplianceFramework.Soc2 => "SOC 2",
+        ComplianceFramework.NistCsf20 => "NIST CSF 2.0",
+        ComplianceFramework.Iso27001_2022 => "ISO/IEC 27001:2022",
+        ComplianceFramework.GlbaSafeguards => "GLBA Safeguards Rule",
+        ComplianceFramework.Nydfs500 => "NYDFS 23 NYCRR 500",
+        _ => framework.ToString(),
+    };
+}
